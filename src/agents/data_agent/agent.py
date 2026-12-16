@@ -18,6 +18,9 @@ import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 import requests
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from cdn import CDN_HEADERS
 from database import init_db, insert_game, insert_foul_events, insert_players, insert_referees, insert_game_officials
 from transform import transform_game, build_officials_lookup
 
@@ -47,7 +50,7 @@ ROUND_1_GAME_IDS = [
 def fetch_json(url):
     """Fetch JSON from NBA CDN. Returns None on failure."""
     try:
-        r = requests.get(url, timeout=15)
+        r = requests.get(url, timeout=15, headers=CDN_HEADERS)
         return r.json() if r.status_code == 200 else None
     except Exception:
         return None

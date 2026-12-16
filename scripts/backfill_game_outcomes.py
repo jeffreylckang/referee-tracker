@@ -11,6 +11,8 @@ Run once after the DB migration:
 import os
 import sys
 import requests
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "agents"))
+from cdn import CDN_HEADERS
 import psycopg2
 from psycopg2.extras import execute_values
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -28,7 +30,7 @@ def get_conn():
 
 def fetch_boxscore(game_id):
     try:
-        r = requests.get(f"{CDN_BASE}/boxscore/boxscore_{game_id}.json", timeout=15)
+        r = requests.get(f"{CDN_BASE}/boxscore/boxscore_{game_id}.json", timeout=15, headers=CDN_HEADERS)
         return r.json() if r.status_code == 200 else None
     except Exception:
         return None

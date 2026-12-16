@@ -20,6 +20,9 @@ import sqlite3
 from datetime import datetime, timezone
 
 import requests
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from cdn import CDN_HEADERS
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -133,7 +136,7 @@ def check_database():
 def check_cdn():
     """Verify NBA CDN is reachable."""
     try:
-        r = requests.get(CDN_TEST_URL, timeout=10)
+        r = requests.get(CDN_TEST_URL, timeout=10, headers=CDN_HEADERS)
         if r.status_code == 200:
             return result(PASS, "CDN", "cdn.nba.com reachable")
         return result(BLOCK, "CDN", f"CDN returned status {r.status_code}")

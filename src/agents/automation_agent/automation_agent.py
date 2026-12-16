@@ -23,6 +23,8 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 
 import requests
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from cdn import CDN_HEADERS
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -43,7 +45,7 @@ PYTHON        = sys.executable
 def fetch_schedule():
     """Fetch the full CDN season schedule. Returns (data, error_message)."""
     try:
-        r = requests.get(CDN_SCHEDULE, timeout=30)
+        r = requests.get(CDN_SCHEDULE, timeout=30, headers=CDN_HEADERS)
         if r.status_code == 200:
             return r.json(), None
         return None, f"HTTP {r.status_code}"
@@ -104,7 +106,7 @@ def get_date_range_to_check():
     yesterday = (datetime.now(timezone.utc) - timedelta(hours=5) - timedelta(days=1)).date()
 
     last = load_last_run()
-    if last and last.get("action") in ("ran", "skipped") and last.get("last_date_checked"):
+    if last and last.get("last_date_checked"):
         try:
             last_date = date.fromisoformat(last["last_date_checked"])
         except ValueError:
@@ -160,7 +162,10 @@ def run(dry_run=False):
     data, err = fetch_schedule()
     if err:
         print(f"  ERROR: CDN schedule unreachable — {err}")
-        write_run_log(run_id, dates_to_check, "error", [], yesterday, error=err)
+        # Preserve previous last_date_checked so the catch-up window stays intact
+        prev = load_last_run()
+        prev_last = (prev or {}).get("last_date_checked") or yesterday
+        write_run_log(run_id, dates_to_check, "error", [], prev_last, error=err)
         return 1
 
     # 2. Find Final games across all dates
