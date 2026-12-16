@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SourceId",
+  "description": "Maps each source's records to ours. One link per (source, record); look up before matching again. See README matching rules.",
+  "type": "object",
+  "required": [
+    "entity_type",
+    "our_id",
+    "source"
+  ],
+  "properties": {
+    "entity_type": {
+      "type": "string",
+      "description": "Kind of record.",
+      "enum": [
+        "match",
+        "team",
+        "player",
+        "official"
+      ]
+    },
+    "our_id": {
+      "type": "string",
+      "description": "Our ID (as string)."
+    },
+    "source": {
+      "type": "string",
+      "description": "Source.",
+      "enum": [
+        "pl_site",
+        "espn",
+        "football_data"
+      ]
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Source's own ID, e.g. ESPN athlete '4433249'. Null when the source has none (football-data)."
+    },
+    "source_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Source's spelling, e.g. 'S Hooper', 'Man United'. Used as an alias for lookups, never to decide identity."
+    }
+  },
+  "additionalProperties": false
+}

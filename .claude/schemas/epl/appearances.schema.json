@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Appearance",
+  "description": "One row per player per match. Combines Premier League site (lineups, subs, cards) and ESPN (foul counts, matched by match + team + shirt number).",
+  "type": "object",
+  "required": [
+    "match_id",
+    "player_id",
+    "team_id",
+    "started",
+    "minutes_played",
+    "yellow_cards",
+    "red_cards"
+  ],
+  "properties": {
+    "match_id": {
+      "type": "string",
+      "description": "→ matches.match_id"
+    },
+    "player_id": {
+      "type": "string",
+      "description": "→ players.player_id"
+    },
+    "team_id": {
+      "type": "string",
+      "description": "→ teams.team_id. The team the player played for in this match."
+    },
+    "position": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Exact position from this match's lineup."
+    },
+    "shirt_number": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Shirt number in this match. Used for matching per match only, never per season."
+    },
+    "started": {
+      "type": "boolean",
+      "description": "True if in the starting XI."
+    },
+    "minutes_played": {
+      "type": "integer",
+      "description": "Minutes on the pitch, from substitution times. Enables per-90 stats.",
+      "minimum": 0
+    },
+    "fouls_committed": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "From ESPN player stats. Null if the ESPN player could not be matched.",
+      "minimum": 0
+    },
+    "fouls_suffered": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "From ESPN player stats. Null if unmatched.",
+      "minimum": 0
+    },
+    "yellow_cards": {
+      "type": "integer",
+      "description": "From Premier League site events.",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "red_cards": {
+      "type": "integer",
+      "description": "From Premier League site events.",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "additionalProperties": false
+}

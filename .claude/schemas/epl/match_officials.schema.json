@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MatchOfficial",
+  "description": "Who worked each match and in what role. Source: Premier League site. VAR roles exist from 2019-20 only. Around 2010 the site lists only the referee; assistants appear by ~2015.",
+  "type": "object",
+  "required": [
+    "match_id",
+    "official_id",
+    "role",
+    "role_raw"
+  ],
+  "properties": {
+    "match_id": {
+      "type": "string",
+      "description": "→ matches.match_id"
+    },
+    "official_id": {
+      "type": "integer",
+      "description": "→ officials.official_id"
+    },
+    "role": {
+      "type": "string",
+      "description": "Standard role.",
+      "enum": [
+        "Referee",
+        "Assistant Referee 1",
+        "Assistant Referee 2",
+        "Fourth Official",
+        "VAR",
+        "Assistant VAR"
+      ]
+    },
+    "role_raw": {
+      "type": "string",
+      "description": "Source's original label, e.g. 'Assistant Referee#1', 'Video Assistant Referee'."
+    }
+  },
+  "additionalProperties": false
+}

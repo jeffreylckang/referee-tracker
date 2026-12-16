@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NeedsReview",
+  "description": "Anything the collector could not match or verify confidently. Reported by the Health Agent; resolved by hand.",
+  "type": "object",
+  "required": [
+    "review_id",
+    "entity_type",
+    "source",
+    "reason",
+    "created_at",
+    "resolved"
+  ],
+  "properties": {
+    "review_id": {
+      "type": "integer",
+      "description": "Our own ID."
+    },
+    "entity_type": {
+      "type": "string",
+      "description": "What needs review.",
+      "enum": [
+        "match",
+        "team",
+        "player",
+        "official",
+        "incident_counts"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "description": "Source involved.",
+      "enum": [
+        "pl_site",
+        "espn",
+        "football_data"
+      ]
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Source's ID, if any."
+    },
+    "source_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Source's spelling, if any."
+    },
+    "match_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "→ matches. Where it came up."
+    },
+    "reason": {
+      "type": "string",
+      "description": "e.g. 'two players with shirt #4', 'ESPN fouls 19 vs football-data 21'."
+    },
+    "created_at": {
+      "type": "string",
+      "description": "When flagged.",
+      "format": "date-time"
+    },
+    "resolved": {
+      "type": "boolean",
+      "description": "True once fixed."
+    },
+    "resolution": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "What was done."
+    }
+  },
+  "additionalProperties": false
+}

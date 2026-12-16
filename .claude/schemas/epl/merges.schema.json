@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Merge",
+  "description": "Duplicate IDs merged into one canonical record. Every query resolves through this table. A person approves each merge.",
+  "type": "object",
+  "required": [
+    "entity_type",
+    "duplicate_id",
+    "canonical_id",
+    "approved_at"
+  ],
+  "properties": {
+    "entity_type": {
+      "type": "string",
+      "description": "Kind of record.",
+      "enum": [
+        "team",
+        "player",
+        "official"
+      ]
+    },
+    "duplicate_id": {
+      "type": "string",
+      "description": "The duplicate ID."
+    },
+    "canonical_id": {
+      "type": "string",
+      "description": "The ID it maps to."
+    },
+    "approved_at": {
+      "type": "string",
+      "description": "When the user approved the merge.",
+      "format": "date-time"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Why they are the same."
+    }
+  },
+  "additionalProperties": false
+}

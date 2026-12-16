@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Team",
+  "description": "One row per club that has played in the Premier League since 2013-14. Seasons in the league are derived from matches, not stored. Other sources' spellings live in source_ids.",
+  "type": "object",
+  "required": [
+    "team_id",
+    "name",
+    "short_name",
+    "abbreviation",
+    "search_key"
+  ],
+  "properties": {
+    "team_id": {
+      "type": "string",
+      "description": "Premier League site ID (string), our anchor ID."
+    },
+    "name": {
+      "type": "string",
+      "description": "Full official name, e.g. 'Manchester United'."
+    },
+    "short_name": {
+      "type": "string",
+      "description": "Premier League's short form, e.g. 'Man Utd'."
+    },
+    "abbreviation": {
+      "type": "string",
+      "description": "Three-letter code, e.g. 'MUN'.",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "search_key": {
+      "type": "string",
+      "description": "Lowercase, accents removed, for search. e.g. 'manchester united'."
+    }
+  },
+  "additionalProperties": false
+}

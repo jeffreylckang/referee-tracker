@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Official",
+  "description": "One row per match official. No source provides official IDs (names only), so IDs are ours. Role is per match, in match_officials.",
+  "type": "object",
+  "required": [
+    "official_id",
+    "first_name",
+    "last_name",
+    "full_name",
+    "search_key"
+  ],
+  "properties": {
+    "official_id": {
+      "type": "integer",
+      "description": "Our own ID."
+    },
+    "first_name": {
+      "type": "string",
+      "description": "e.g. 'Tony'."
+    },
+    "last_name": {
+      "type": "string",
+      "description": "e.g. 'Harrington'."
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Display name, e.g. 'Tony Harrington'."
+    },
+    "search_key": {
+      "type": "string",
+      "description": "Lowercase, accents removed."
+    }
+  },
+  "additionalProperties": false
+}

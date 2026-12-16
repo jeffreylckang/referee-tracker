@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Incident",
+  "description": "One row per referee decision, parsed from ESPN commentary. The referee who called it comes from match_officials (no called_by column for EPL). Verified by 4 sampling rounds (Dec 2026), see README.",
+  "type": "object",
+  "required": [
+    "incident_id",
+    "match_id",
+    "period",
+    "minute",
+    "type",
+    "raw_text"
+  ],
+  "properties": {
+    "incident_id": {
+      "type": "integer",
+      "description": "Our own ID."
+    },
+    "match_id": {
+      "type": "string",
+      "description": "→ matches.match_id"
+    },
+    "period": {
+      "type": "string",
+      "description": "Half.",
+      "enum": [
+        "first_half",
+        "second_half"
+      ]
+    },
+    "minute": {
+      "type": "integer",
+      "description": "Base minute, e.g. 45 for 45+2.",
+      "minimum": 0
+    },
+    "added_minute": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Added-time minute, e.g. 2 for 45+2. Null if none."
+    },
+    "type": {
+      "type": "string",
+      "description": "Kind of decision. A penalty for a foul is stored once, as a penalty, not also as a foul.",
+      "enum": [
+        "foul",
+        "handball",
+        "card",
+        "penalty",
+        "var_decision",
+        "offside",
+        "dive",
+        "dangerous_play"
+      ]
+    },
+    "offender_player_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "→ players. Player penalised (fouler, carded player, offside player, diver). Null if the line is missing or unmatched."
+    },
+    "offender_team_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "→ teams. Null if unknown."
+    },
+    "fouled_player_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "→ players. Player who drew the foul ('wins a free kick' / 'draws a foul'). Fouls and penalties only; null if unpaired."
+    },
+    "fouled_team_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "→ teams. Fouls and penalties only."
+    },
+    "pitch_zone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Where the free kick was won, as written by ESPN, e.g. 'defensive half', 'attacking half', 'right wing', 'left wing'."
+    },
+    "card_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Cards only.",
+      "enum": [
+        "yellow",
+        "second_yellow",
+        "red",
+        null
+      ]
+    },
+    "card_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Cards only, as written, e.g. 'bad foul', 'hand ball', 'violent conduct', 'excessive celebration'. Often absent."
+    },
+    "cause": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Penalties only.",
+      "enum": [
+        "foul",
+        "handball",
+        null
+      ]
+    },
+    "penalty_outcome": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Penalties only.",
+      "enum": [
+        "scored",
+        "saved",
+        "missed",
+        null
+      ]
+    },
+    "var_outcome": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "VAR decisions only, as parsed, e.g. 'penalty_awarded', 'goal_overturned', 'goal_confirmed'. Not an enum until more variants are sampled."
+    },
+    "related_incident_id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "→ incidents. For VAR decisions, the incident reviewed."
+    },
+    "raw_text": {
+      "type": "string",
+      "description": "ESPN's original commentary line(s), kept for re-parsing."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Player",
+  "description": "One row per player. No team column: a player's team lives on each appearance (transfers, loans). Current team = team of latest appearance.",
+  "type": "object",
+  "required": [
+    "player_id",
+    "full_name",
+    "search_key"
+  ],
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Premier League site ID (string), our anchor ID. e.g. '221466'."
+    },
+    "first_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Null for single-name players (e.g. 'Willian')."
+    },
+    "last_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Null for single-name players."
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Display name, anchor spelling with accents kept, e.g. 'Moussa Diabaté'. The site shows full names."
+    },
+    "search_key": {
+      "type": "string",
+      "description": "Lowercase, accents removed, e.g. 'moussa diabate'."
+    },
+    "main_position": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Broad position for filtering. Exact per-match position is on appearances.",
+      "enum": [
+        "Goalkeeper",
+        "Defender",
+        "Midfielder",
+        "Forward",
+        null
+      ]
+    }
+  },
+  "additionalProperties": false
+}
