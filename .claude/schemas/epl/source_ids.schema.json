@@ -4,11 +4,16 @@
   "description": "Maps each source's records to ours. One link per (source, record); look up before matching again. See README matching rules.",
   "type": "object",
   "required": [
+    "id",
     "entity_type",
     "our_id",
     "source"
   ],
   "properties": {
+    "id": {
+      "type": "integer",
+      "description": "Row number (our own). Needed because one record can have several aliases from the same source."
+    },
     "entity_type": {
       "type": "string",
       "description": "Kind of record.",
