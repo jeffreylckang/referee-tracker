@@ -31,13 +31,18 @@ Incident ──occurred in──> Match; offender ──> Player/Team; fouled �
 Referee of an incident = the match's official with role 'Referee'
 ```
 
-**Sources** (all reachable from the cloud; no home collector needed):
+**Sources** (both reachable from the cloud; no home collector needed). football-data.co.uk was considered and dropped (Dec 2026): the PL site already gives team foul totals for cross-checks.
 
 | Source | Provides | Coverage |
 |---|---|---|
 | Premier League site (`sdp-prem-prod.premier-league-prod.pulselive.com/api`, undocumented) | **Anchor.** Matches, teams, players, lineups, subs, cards, full officiating crew, team foul totals | 2008-09+ (assistants ~2015+, VAR 2019-20+) |
 | ESPN (`site.api.espn.com/.../soccer/eng.1`, unofficial) | Commentary → incidents (fouler + fouled per foul, penalties, VAR, etc.); per-player fouls committed/suffered | Full commentary 2013-14+ |
-| football-data.co.uk (`mmz4281/{yyyy}/E0.csv`, public) | Referee + team fouls/cards per match. Backup if the other two change, and cross-check for foul totals | 2000-01+ |
+
+**When a source breaks** (both are undocumented and can change without notice; the PL site has already moved once, from `footballapi.pulselive.com` to `sdp-prem-prod...`):
+1. Look at the saved raw response and the error (status code, changed field names).
+2. Open premierleague.com (or espn.com) in a browser and watch its network requests to find the new endpoint or shape. That is how at least one project below found the current one.
+3. Check the watch list for recent commits or issues that already fixed it: `Durvishsing16/pl-predictor`, `DSPRO1/epl-match-outcome-predictor`, `Paradox-A/premier-league-tracker`, `HarshP132/PL-game-stat` (falls back to ESPN). Older libraries (`ghurone/premier-league-data`, `premier_league_api`) still use the retired domain, so they're useful for history only.
+4. Fix, then re-parse from raw copies where possible; record what changed here.
 
 ## NBA (`nba/`) — on hold
 
@@ -60,7 +65,7 @@ Applies to every league and every new source. Don't finalize a table from docs o
 2. **Spread samples out:** different seasons, plus unusual dates (openers, holidays, midweek, final days), plus a random sample. Format and coverage change over the years.
 3. **Repeat until a round finds nothing new.** Each round should be larger or different from the last. Finalize only after a round adds no new types.
 4. **Record what each round found**, including quirks (unpaired lines, truncated text, wording variants), and design a fix for each: nullable fields, cross-checks, or needs-review.
-5. **Cross-check totals between sources** whenever two sources count the same thing (e.g. ESPN fouls vs football-data fouls). A mismatch means something was missed.
+5. **Cross-check totals between sources** whenever two sources count the same thing (e.g. fouls parsed from ESPN commentary vs the PL site's team foul totals). A mismatch means something was missed.
 
 Example (EPL, Dec 2026): 1 match → 50 recent matches (found penalties, VAR, handballs) → 42 matches across 2013-2025 (found dives, dangerous play, card reasons) → 90 matches on 15 unusual dates (only a wording variant and data quirks) → random sample.
 
@@ -84,7 +89,7 @@ Each league pulls from several sources, and each source names and numbers people
 | Anchor source has duplicate IDs | NBA CDN gave one referee 4 IDs | A `merges` table maps a duplicate ID → the canonical ID, and every query resolves through it. Health Agent flags suspects (same cleaned name, different IDs, never in the same game together). A person approves each merge. |
 | Official named only in text | stats.nba.com: "(T.Brothers)" | Candidates = that game's officials only. Match last name + first initial. Zero or multiple candidates → needs review. |
 | Same teams on consecutive days | NBA back-to-backs | Use source game IDs whenever available. Otherwise match on date ±1 day + home team + away team; more than one candidate → needs review. |
-| Time zones differ | football-data = UK date, ESPN = UTC, NBA = US Eastern | Store start time in UTC. Derive each league's local date (EPL: UK, NBA/NFL: US Eastern) for display and matching. |
+| Time zones differ | PL site = UK local time, ESPN = UTC, NBA = US Eastern | Store start time in UTC. Derive each league's local date (EPL: UK, NBA/NFL: US Eastern) for display and matching. |
 | Role names differ or change | NFL "Head Linesman" became "Down Judge" in 2017 | A standard role list per league. Map each source label to it and keep the original label in a raw column. |
 | Officials change roles/crews | NFL crews reshuffle yearly | Role lives on the match (`match_officials`), never on the person. |
 | Players change teams | Trades, loans, transfers | Team lives on each appearance/incident, never on the player. "Current team" = team of the latest appearance. |

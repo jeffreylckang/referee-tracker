@@ -32,8 +32,7 @@
       "description": "Source involved.",
       "enum": [
         "pl_site",
-        "espn",
-        "football_data"
+        "espn"
       ]
     },
     "source_id": {
@@ -59,7 +58,7 @@
     },
     "reason": {
       "type": "string",
-      "description": "e.g. 'two players with shirt #4', 'ESPN fouls 19 vs football-data 21'."
+      "description": "e.g. 'two players with shirt #4', 'ESPN fouls 19 vs PL site team total 21'."
     },
     "created_at": {
       "type": "string",

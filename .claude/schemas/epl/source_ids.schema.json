@@ -33,8 +33,7 @@
       "description": "Source.",
       "enum": [
         "pl_site",
-        "espn",
-        "football_data"
+        "espn"
       ]
     },
     "source_id": {
@@ -42,7 +41,7 @@
         "string",
         "null"
       ],
-      "description": "Source's own ID, e.g. ESPN athlete '4433249'. Null when the source has none (football-data)."
+      "description": "Source's own ID, e.g. ESPN athlete '4433249'. Null when the source has none (e.g. PL site officials, which have names only)."
     },
     "source_name": {
       "type": [
