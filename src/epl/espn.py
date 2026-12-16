@@ -30,7 +30,8 @@ from pl_site import fetch as fetch_pl, search_key
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
 VAR_TYPES = {"VAR - Referee decision cancelled", "Deleted After Review"}
-PEN_OUTCOME = {"Penalty - Scored": "scored", "Penalty - Saved": "saved", "Penalty - Missed": "missed"}
+PEN_OUTCOME = {"Penalty - Scored": "scored", "Penalty - Saved": "saved", "Penalty - Missed": "missed",
+               "Penalty - Hit Woodwork": "missed"}  # off the post/bar = not scored
 FOUL_LIKE = ("foul", "penalty", "dangerous_play", "handball")  # the PL site's fkFoulLost counts handballs too
 INC_COLS = ["match_id", "period", "minute", "added_minute", "type", "offender_player_id", "offender_team_id",
             "fouled_player_id", "fouled_team_id", "pitch_zone", "card_type", "card_reason", "cause",
@@ -200,7 +201,8 @@ def build_incidents(m, commentary):
 
         elif kind == "Offside":
             # participants are unreliable here (often the passer); the text names the offside player
-            om = re.search(r"Offside, (.+?)\. (.+?) is caught offside", text)
+            # 2023-24 also uses "Offside, Team. X tries a through ball, but Y is caught offside."
+            om = re.search(r"Offside, (.+?)\. (?:.+? tries a through ball, but )?(.+?) is caught offside", text)
             t = m.team(om.group(1)) if om else team
             add("offside", g, offender_player_id=m.player(om.group(2) if om else None, t), offender_team_id=t)
 
@@ -209,6 +211,13 @@ def build_incidents(m, commentary):
             t = m.team(team_name) or team
             add("handball", g, offender_player_id=m.player(parts[0] if parts else None, t) or m.player(name, t),
                 offender_team_id=t)
+
+        elif kind in VAR_TYPES and not text.startswith(("VAR Decision", "GOAL OVERTURNED")):
+            # ESPN sometimes mistypes ordinary lines as VAR (seen: a foul, an own goal)
+            if text.startswith("Foul by"):
+                name, team_name = name_team(text, r"Foul by (.+?) \((.+?)\)")
+                t = m.team(team_name)
+                add("foul", g, offender_player_id=m.player(name, t), offender_team_id=t, fouled_team_id=m.other(t))
 
         elif kind in VAR_TYPES:
             name, team_name = name_team(text, r"VAR Decision: (?:Card upgraded|No Red Card) (.+?) \((.+?)\)")
@@ -307,6 +316,8 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
     mid, _, home, away = row[:4]
     summary = fetch_espn(f"{ESPN}/summary?event={ev['id']}", os.path.join(raw_espn, f"{ev['id']}_summary.json"))
     link(cur, "match", mid, ev["id"], ev["name"])
+    # this run re-creates this match's ESPN review items, so clear the open ones from earlier runs
+    cur.execute("DELETE FROM epl.needs_review WHERE match_id = %s AND source = 'espn' AND NOT resolved", (mid,))
     m = Match(cur, mid, summary, espn_teams)
     for espn_id, label in m.unmatched:
         review(cur, "player", mid, f"ESPN player not matched by shirt number: {label}", source_id=espn_id)

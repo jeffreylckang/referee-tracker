@@ -51,8 +51,11 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 
 - One foul usually appears as 2 commentary entries with the same `play.id`. They're merged.
 - Penalty fouls and dangerous play are typed `Foul`; the text decides. A penalty for a foul is stored once, as a penalty.
+- Penalty outcome play types: `Penalty - Scored`, `- Saved`, `- Missed`, `- Hit Woodwork` (stored as missed; first seen in 2023-24). An unknown `Penalty - …` type stops the run on purpose.
 - A second yellow is typed `Red Card`, with the text "Second yellow card to…".
-- Offside `participants` name the wrong player (often the passer). Use the text.
+- Offside `participants` name the wrong player (often the passer). Use the text. 2023-24 also has "X tries a through ball, but Y is caught offside" (445 lines).
+- ESPN occasionally types an ordinary line as VAR (a "Foul by…", an own goal). Only "VAR Decision…" / "GOAL OVERTURNED…" text counts as VAR.
+- Re-runs clear a match's open ESPN review items first, so `needs_review` reflects the latest run only.
 - Text-only lines (no `play`): handball penalties ("Penalty conceded… hand ball"), dives ("deems it simulation"), and some "Foul by" + "wins a free kick" pairs.
 - The PL site's `fkFoulLost` counts handballs as fouls. ESPN's per-player `foulsCommitted` does not.
 - Name variants: "Savinho" vs "Sávio", "Marcus Harness" vs "Marcus Myers-Harness", "Bournemouth" vs "AFC Bournemouth", "&" vs "and".

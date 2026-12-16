@@ -72,9 +72,9 @@ def main():
     report("PASS" if not missing else "WARN", "every decision has a team and player", missing or "all linked")
 
     mism = one(f"SELECT count(DISTINCT match_id) FROM epl.needs_review WHERE entity_type = 'incident_counts' AND NOT resolved AND {m}")[0]
-    share = mism / finished if finished else 0
+    share = mism / with_inc if with_inc else 0  # only matches that have ESPN incidents can be compared
     report("PASS" if share <= FOUL_MISMATCH_MAX else "WARN", "team fouls vs PL site",
-           f"{finished - mism} of {finished} match exactly ({mism} differ; limit {FOUL_MISMATCH_MAX:.0%})")
+           f"{with_inc - mism} of {with_inc} compared matches agree exactly ({mism} differ; limit {FOUL_MISMATCH_MAX:.0%})")
 
     agree, n = one(f"""SELECT count(*) FILTER (WHERE a.fouls_committed = coalesce(x.n, 0)), count(*)
                        FROM epl.appearances a LEFT JOIN (

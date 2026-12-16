@@ -17,6 +17,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import requests
+from psycopg2.extras import execute_values
 
 from db import ROOT, connect
 
@@ -124,6 +125,7 @@ def load_match(cur, season, m, raw_dir):
     lineups = fetch(f"/v3/matches/{mid}/lineups", os.path.join(raw_dir, f"{mid}_lineups.json"))
     events = fetch(f"/v1/matches/{mid}/events", os.path.join(raw_dir, f"{mid}_events.json"))
     match_end = int(m["clock"])  # match length in minutes, incl. second-half added time
+    players, apps = [], []
     for side, ev_side in (("home_team", "homeTeam"), ("away_team", "awayTeam")):
         team_id = lineups[side]["teamId"]
         starters = {pid for line in lineups[side]["formation"]["lineup"] for pid in line}
@@ -145,31 +147,30 @@ def load_match(cur, season, m, raw_dir):
             started = pid in starters
             full = p.get("knownName") or f"{p['firstName']} {p['lastName']}".strip()
             pos = p.get("subPosition") if p["position"] == "Substitute" else p["position"]
-            cur.execute("""
-                INSERT INTO epl.players (player_id, first_name, last_name, full_name, search_key, main_position)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                ON CONFLICT (player_id) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
-                    full_name = EXCLUDED.full_name, search_key = EXCLUDED.search_key,
-                    main_position = COALESCE(EXCLUDED.main_position, epl.players.main_position)""",
-                (pid, p.get("firstName") or None, p.get("lastName") or None, full, search_key(full), pos))
-
+            players.append((pid, p.get("firstName") or None, p.get("lastName") or None, full, search_key(full), pos))
             if started:
                 minutes = off.get(pid, match_end)
             elif pid in on:
                 minutes = off.get(pid, match_end) - on[pid]
             else:
                 minutes = 0  # unused substitute (kept: bench players can still be carded)
-            # ESPN foul columns are left alone here; espn.py fills them.
-            cur.execute("""
-                INSERT INTO epl.appearances (match_id, player_id, team_id, position, shirt_number, started,
-                                             minutes_played, yellow_cards, red_cards)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (match_id, player_id) DO UPDATE SET team_id = EXCLUDED.team_id,
-                    position = EXCLUDED.position, shirt_number = EXCLUDED.shirt_number, started = EXCLUDED.started,
-                    minutes_played = EXCLUDED.minutes_played, yellow_cards = EXCLUDED.yellow_cards,
-                    red_cards = EXCLUDED.red_cards""",
-                (mid, pid, team_id, pos, int(p["shirtNum"]) if p.get("shirtNum") else None, started,
-                 max(minutes, 0), yellows.get(pid, 0), reds.get(pid, 0)))
+            apps.append((mid, pid, team_id, pos, int(p["shirtNum"]) if p.get("shirtNum") else None, started,
+                         max(minutes, 0), yellows.get(pid, 0), reds.get(pid, 0)))
+
+    # One batched write each for players and appearances (was one round trip per row).
+    execute_values(cur, """
+        INSERT INTO epl.players (player_id, first_name, last_name, full_name, search_key, main_position) VALUES %s
+        ON CONFLICT (player_id) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
+            full_name = EXCLUDED.full_name, search_key = EXCLUDED.search_key,
+            main_position = COALESCE(EXCLUDED.main_position, epl.players.main_position)""", players)
+    # ESPN foul columns are left alone here; espn.py fills them.
+    execute_values(cur, """
+        INSERT INTO epl.appearances (match_id, player_id, team_id, position, shirt_number, started,
+                                     minutes_played, yellow_cards, red_cards) VALUES %s
+        ON CONFLICT (match_id, player_id) DO UPDATE SET team_id = EXCLUDED.team_id,
+            position = EXCLUDED.position, shirt_number = EXCLUDED.shirt_number, started = EXCLUDED.started,
+            minutes_played = EXCLUDED.minutes_played, yellow_cards = EXCLUDED.yellow_cards,
+            red_cards = EXCLUDED.red_cards""", apps)
 
 
 def main():
