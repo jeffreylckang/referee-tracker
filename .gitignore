@@ -7,3 +7,6 @@ data/*.log
 data/last_*.json
 data/pending_game_ids.json
 data/error_log.jsonl
+
+# EPL raw source responses (re-parse without re-downloading)
+data/raw/
