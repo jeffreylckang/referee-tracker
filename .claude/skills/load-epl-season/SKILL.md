@@ -1,0 +1,69 @@
+---
+name: load-epl-season
+description: Load one Premier League season into the Neon database (PL site, then ESPN), run the season checks, and handle failures. Use when backfilling a past EPL season, reloading one after a parser fix, or checking a season's data quality.
+---
+
+# Load an EPL season
+
+Loads one season (e.g. `2019-20`) into the `epl` tables in Neon, then verifies it. It is safe to re-run: rows are updated, not duplicated, and incidents are rebuilt per match.
+
+Before changing any table, read `.claude/schemas/epl/` and `.claude/schemas/README.md` (sources, matching rules, sampling rule).
+
+## Steps
+
+1. **Confirm the season with the user.** Data starts at `2013-14`. Seasons before that are out of scope.
+2. **Load the PL site (anchor)**, testing on 3 matches first:
+   ```bash
+   python3 src/epl/pl_site.py --season <season> --limit 3
+   python3 src/epl/pl_site.py --season <season>
+   ```
+   Fills teams, matches, officials, match_officials, players and appearances. Run the full season in the background (it takes about 15+ minutes).
+3. **Load ESPN**, again testing on 3 matches first:
+   ```bash
+   python3 src/epl/espn.py --season <season> --limit 3
+   python3 src/epl/espn.py --season <season>
+   ```
+   Fills incidents and the foul counts in appearances, and cross-checks team fouls against the PL site. Its summary prints incident types, VAR outcomes and foul mismatches.
+4. **Run the checks:**
+   ```bash
+   python3 src/epl/check_season.py --season <season>
+   ```
+   The last line reads PASS, WARN or FAIL.
+5. **Report to the user** in a few lines: counts, the check result, and anything new. Commit nothing without showing the message first.
+
+Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser fix, re-run a step and it re-parses from disk with no re-download. To force a fresh download, delete that season's raw folder.
+
+## What the checks mean (baseline: 2024-25, all PASS)
+
+| Check | Expect | If it fails |
+|---|---|---|
+| matches | 380 | PL site matchweek listing changed. Inspect `data/raw/.../pl_site/matchweek_*.json` |
+| 38 per team | all 20 | Postponed or abandoned match, or a team ID changed |
+| referee on every match | 0 missing | Early seasons may list only the referee; that's fine. Missing referees are not fine |
+| roles | 6 per match from 2019-20 | Before 2019-20 there is no VAR or Assistant VAR, and early seasons may lack assistants. Expected, not a bug |
+| ESPN event found | all finished | Kickoff or score differs between sources. See `needs_review` (entity `match`) |
+| every decision has team + player | all linked | A new name or team variant. Check the `needs_review` player rows and extend `Match.player` / `Match.team` in `espn.py` |
+| team fouls vs PL site | ≥95% exact | A few ±1–2 differences are real source disagreements: leave them in `needs_review`. Many mismatches means a commentary format changed, so sample it |
+| player fouls vs ESPN count | ≥99% | Same as above |
+| VAR outcomes | all known | A new wording. Add it to `var_outcome()` in `espn.py` and to the known list in `check_season.py` |
+
+## Known formats and quirks (keep this list updated)
+
+- One foul usually appears as 2 commentary entries with the same `play.id`. They're merged.
+- Penalty fouls and dangerous play are typed `Foul`; the text decides. A penalty for a foul is stored once, as a penalty.
+- A second yellow is typed `Red Card`, with the text "Second yellow card to…".
+- Offside `participants` name the wrong player (often the passer). Use the text.
+- Text-only lines (no `play`): handball penalties ("Penalty conceded… hand ball"), dives ("deems it simulation"), and some "Foul by" + "wins a free kick" pairs.
+- The PL site's `fkFoulLost` counts handballs as fouls. ESPN's per-player `foulsCommitted` does not.
+- Name variants: "Savinho" vs "Sávio", "Marcus Harness" vs "Marcus Myers-Harness", "Bournemouth" vs "AFC Bournemouth", "&" vs "and".
+- The PL site has about 54 cards per season with no player (likely staff). Ignored by decision.
+- Pitch x/y coordinates exist in ESPN but are not stored, by decision.
+
+## When something unexpected shows up
+
+1. **Sample before changing code** (README sampling rule): find the raw lines, check whether they're new, and count them.
+2. **Show the user what you found** and propose a fix. Schema changes need their approval.
+3. Fix it, re-run from raw copies, and re-run the checks.
+4. **Add the new quirk to the list above,** so the next season knows about it.
+
+If a source stops responding or changes shape, follow "When a source breaks" in `.claude/schemas/README.md`.
