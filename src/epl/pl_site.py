@@ -35,6 +35,9 @@ STATUS = {"FullTime": "finished", "PreMatch": "scheduled"}
 
 
 def search_key(name):
+    # letters NFKD can't split into base + accent (ø, ł, æ, ß, đ) are mapped by hand
+    name = name.translate(str.maketrans({"ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D",
+                                         "æ": "ae", "Æ": "Ae", "ß": "ss", "ı": "i"}))
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     return " ".join(plain.lower().split())
 
