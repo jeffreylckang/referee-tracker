@@ -22,6 +22,7 @@ import time
 from collections import Counter, defaultdict
 from datetime import timedelta, timezone
 
+import psycopg2
 import requests
 from psycopg2.extras import execute_values
 
@@ -206,6 +207,12 @@ def build_incidents(m, commentary):
             t = m.team(om.group(1)) if om else team
             add("offside", g, offender_player_id=m.player(om.group(2) if om else None, t), offender_team_id=t)
 
+        elif kind == "Handball" and "wins a free kick" in text and not re.search(r"Hand ?ball by", text):
+            # only the other side's line survived: we know who won the free kick, not who handled it
+            name, team_name = name_team(text, r"(.+?) \((.+?)\) wins a free kick")
+            won = m.team(team_name)
+            add("handball", g, offender_team_id=m.other(won), fouled_player_id=m.player(name, won), fouled_team_id=won)
+
         elif kind == "Handball":
             name, team_name = name_team(text, r"Hand ?ball by (.+?) \((.+?)\)")
             t = m.team(team_name) or team
@@ -372,6 +379,7 @@ def main():
         matches = cur.fetchall()
         cur.execute("SELECT source_id, our_id FROM epl.source_ids WHERE entity_type = 'team' AND source = 'espn'")
         team_link = dict(cur.fetchall())
+    conn.close()
     if args.limit:
         matches = matches[:args.limit]
 
@@ -386,21 +394,35 @@ def main():
                                          os.path.join(raw_espn, f"scoreboard_{key}.json")).get("events", [])
             events += boards[key]
         found = find_event(events, kickoff, home, away, hs, as_, team_link)
-        with conn, conn.cursor() as cur:  # one transaction per match
-            if not found:
+        if found:  # download before opening a transaction: a slow download must not hold a DB connection open
+            fetch_espn(f"{ESPN}/summary?event={found[0]['id']}", os.path.join(raw_espn, f"{found[0]['id']}_summary.json"))
+            fetch_pl(f"/v3/matches/{mid}/stats", os.path.join(raw_pl, f"{mid}_stats.json"))
+        if not found:
+            conn = connect()  # fresh connection per match: Neon drops long-lived ones after a few hundred transactions
+            with conn, conn.cursor() as cur:
                 missing.append(mid)
                 review(cur, "match", mid, "no ESPN event with the same kickoff and score")
-                continue
-            ev, eh, ea = found
-            for espn_id, ours in ((eh, home), (ea, away)):
-                if espn_id not in team_link:
-                    team_link[espn_id] = ours
-                    link(cur, "team", ours, espn_id)
-            incidents, diffs = load_match(cur, row, ev, {eh: home, ea: away}, raw_espn, raw_pl)
-            types.update(r["type"] for r in incidents)
-            var_seen.update(r["var_outcome"] for r in incidents if r["type"] == "var_decision")
-            if diffs:
-                mismatched.append((mid, diffs))
+            conn.close()
+            continue
+        ev, eh, ea = found
+        for attempt in (1, 2):  # fresh connection per match; if it still drops mid-write, retry once
+            conn = connect()
+            try:
+                with conn, conn.cursor() as cur:  # one transaction per match
+                    for espn_id, ours in ((eh, home), (ea, away)):
+                        team_link[espn_id] = ours
+                        link(cur, "team", ours, espn_id)  # no-op if already linked
+                    incidents, diffs = load_match(cur, row, ev, {eh: home, ea: away}, raw_espn, raw_pl)
+                conn.close()
+                break
+            except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+                print(f"{mid}: connection dropped (attempt {attempt}): {str(e).splitlines()[0]}", flush=True)
+                if attempt == 2:
+                    raise
+        types.update(r["type"] for r in incidents)
+        var_seen.update(r["var_outcome"] for r in incidents if r["type"] == "var_decision")
+        if diffs:
+            mismatched.append((mid, diffs))
     conn.close()
     print(f"{args.season}: ESPN loaded {len(matches) - len(missing)} matches; no ESPN event for {len(missing)}")
     print("incidents by type:", dict(types))

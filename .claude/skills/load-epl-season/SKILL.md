@@ -55,6 +55,9 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 - A second yellow is typed `Red Card`, with the text "Second yellow card to…".
 - Offside `participants` name the wrong player (often the passer). Use the text. 2023-24 also has "X tries a through ball, but Y is caught offside" (445 lines).
 - ESPN occasionally types an ordinary line as VAR (a "Foul by…", an own goal). Only "VAR Decision…" / "GOAL OVERTURNED…" text counts as VAR.
+- A `Handball` play can carry only "Y wins a free kick" (2022-23, once): stored with the other team as offender, no offending player, so it stays in needs_review.
+- Neon drops connections after a few hundred transactions: loaders open a fresh connection per match, download before writing, and retry a match once (2022-23 run: 4 retries, all recovered).
+- The PL site sometimes omits the referee (8 matches in 2022-23) while listing the rest of the crew.
 - Re-runs clear a match's open ESPN review items first, so `needs_review` reflects the latest run only.
 - Text-only lines (no `play`): handball penalties ("Penalty conceded… hand ball"), dives ("deems it simulation"), and some "Foul by" + "wins a free kick" pairs.
 - The PL site's `fkFoulLost` counts handballs as fouls. ESPN's per-player `foulsCommitted` does not.

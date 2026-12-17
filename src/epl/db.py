@@ -10,3 +10,4 @@ load_dotenv(os.path.join(ROOT, ".env"))
 
 def connect():
     return psycopg2.connect(os.environ["DATABASE_URL"], connect_timeout=15)
+

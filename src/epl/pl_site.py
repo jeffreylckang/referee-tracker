@@ -185,13 +185,17 @@ def main():
     if args.limit:
         matches = matches[:args.limit]
 
-    conn = connect()
     done = 0
     for m in matches:
+        if m["period"] == "FullTime":  # download first: a slow download must not hold a DB transaction open
+            for kind, path in (("officials", "v1/matches/{}/officials"), ("lineups", "v3/matches/{}/lineups"),
+                               ("events", "v1/matches/{}/events")):
+                fetch("/" + path.format(m["matchId"]), os.path.join(raw_dir, f"{m['matchId']}_{kind}.json"))
+        conn = connect()  # fresh connection per match: Neon drops long-lived ones after a few hundred transactions
         with conn, conn.cursor() as cur:  # one transaction per match
             load_match(cur, args.season, m, raw_dir)
+        conn.close()
         done += 1
-    conn.close()
     print(f"{args.season}: loaded {done} matches from the PL site")
 
 
