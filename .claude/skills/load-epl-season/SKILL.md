@@ -44,7 +44,7 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 | ESPN event found | all finished | Kickoff or score differs between sources. See `needs_review` (entity `match`) |
 | every decision has team + player | all linked | A new name or team variant. Check the `needs_review` player rows and extend `Match.player` / `Match.team` in `espn.py` |
 | team fouls vs PL site | ≥95% within ±1 | The PL total is official. ±1 is accepted, stays in `needs_review`, and gets a note on the site. Many 2+ differences means a commentary format changed, so sample it |
-| player fouls vs ESPN count | ≥99% | Same as above |
+| player fouls | all filled; `espn.py` summary ≥99% vs ESPN's player stat | Player fouls are counted from incidents. ESPN's stat counted handballs in 2019-20, not from 2021-22, and mixed in 2020-21, so the cross-check accepts either. Below 99% means commentary lines are being missed, so sample them |
 | VAR outcomes | all known | A new wording. Add it to `var_outcome()` in `espn.py` and to the known list in `check_season.py` |
 
 ## Known formats and quirks (keep this list updated)

@@ -10,7 +10,6 @@ from db import connect
 
 # Thresholds learned from 2024-25 (see .claude/skills/load-epl-season/SKILL.md)
 FOUL_MISMATCH_MAX = 0.05     # share of matches whose team fouls differ from the PL site by 2+
-PLAYER_FOUL_MIN = 0.99       # share of appearances where parsed fouls == ESPN's own count
 
 
 def main():
@@ -82,15 +81,9 @@ def main():
            f"{with_inc - len(diffs)} of {with_inc} agree exactly, {off1} off by 1 (accepted), "
            f"{mism} off by 2+ (limit {FOUL_MISMATCH_MAX:.0%})")
 
-    agree, n = one(f"""SELECT count(*) FILTER (WHERE a.fouls_committed = coalesce(x.n, 0)), count(*)
-                       FROM epl.appearances a LEFT JOIN (
-                           SELECT match_id, offender_player_id pid, count(*) n FROM epl.incidents
-                           WHERE type IN ('foul', 'penalty', 'dangerous_play') GROUP BY 1, 2) x
-                         ON x.match_id = a.match_id AND x.pid = a.player_id
-                       WHERE a.fouls_committed IS NOT NULL AND a.{m}""")
-    rate = agree / n if n else 0
-    report("PASS" if rate >= PLAYER_FOUL_MIN else "WARN", "player fouls vs ESPN's own count",
-           f"{rate:.1%} of {n} appearances agree (limit {PLAYER_FOUL_MIN:.0%})")
+    # player fouls are counted from incidents in espn.py (its run summary cross-checks them against ESPN's stat)
+    nulls, n = one(f"SELECT count(*) FILTER (WHERE fouls_committed IS NULL), count(*) FROM epl.appearances WHERE {m}")
+    report("PASS" if not nulls else "FAIL", "player foul counts filled", f"{n - nulls} of {n} appearances")
 
     var = dict(rows(f"SELECT var_outcome, count(*) FROM epl.incidents WHERE {m} AND type = 'var_decision' GROUP BY 1"))
     known = {"goal_overturned", "goal_awarded", "goal_confirmed", "no_goal_confirmed",

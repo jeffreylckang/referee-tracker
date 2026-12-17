@@ -4,8 +4,8 @@ ESPN loader: referee decisions (incidents) and player foul counts.
 Needs pl_site.py to have loaded the season first. For each finished match it:
   1. finds the ESPN event (same UTC kickoff + score; learned team links break ties),
   2. links ESPN players to ours by team + shirt number in that match,
-  3. fills appearances.fouls_committed / fouls_suffered,
-  4. turns commentary into incidents (rebuilt from scratch on each run),
+  3. turns commentary into incidents (rebuilt from scratch on each run),
+  4. counts each player's fouls from those incidents (ESPN's own player stat only cross-checks them),
   5. cross-checks parsed fouls against the PL site's team foul totals.
 Anything it can't match or that doesn't add up goes to needs_review.
 
@@ -46,6 +46,7 @@ def is_var(kind):
     return bool(kind) and (kind.startswith("VAR") or kind == "Deleted After Review")
 PEN_OUTCOME = {"Penalty - Scored": "scored", "Penalty - Saved": "saved", "Penalty - Missed": "missed",
                "Penalty - Hit Woodwork": "missed"}  # off the post/bar = not scored
+PLAYER_FOULS = ("foul", "penalty", "dangerous_play")
 FOUL_LIKE = ("foul", "penalty", "dangerous_play", "handball")  # the PL site's fkFoulLost counts handballs too
 INC_COLS = ["match_id", "period", "minute", "added_minute", "type", "offender_player_id", "offender_team_id",
             "fouled_player_id", "fouled_team_id", "pitch_zone", "card_type", "card_reason", "cause",
@@ -373,11 +374,6 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
         review(cur, "player", mid, f"ESPN player not matched by shirt number: {label}", source_id=espn_id)
     for espn_id, ours in m.espn_to_ours.items():
         link(cur, "player", ours, espn_id)
-    execute_values(cur, """UPDATE epl.appearances a SET fouls_committed = v.fc, fouls_suffered = v.fs
-                           FROM (VALUES %s) v(mid, pid, fc, fs) WHERE a.match_id = v.mid AND a.player_id = v.pid""",
-                   [(mid, p, int(fc) if fc is not None else None, int(fs) if fs is not None else None)
-                    for p, fc, fs in m.stats], template="(%s, %s, %s::smallint, %s::smallint)")
-
     incidents = build_incidents(m, summary.get("commentary", []))
     cur.execute("DELETE FROM epl.incidents WHERE match_id = %s", (mid,))
     ids = execute_values(cur, f"INSERT INTO epl.incidents ({', '.join(INC_COLS)}) VALUES %s RETURNING incident_id",
@@ -394,6 +390,19 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
         if r["type"] != "var_decision" and r.get("offender_team_id") and not r.get("offender_player_id"):
             review(cur, "player", mid, f"incident player not matched: {r['raw_text'][:150]}")
 
+    # Player fouls come from our incidents: one definition for every season. Handballs are separate incidents.
+    # (ESPN's player stat counted handballs in 2019-20, not from 2021-22, and switched back and forth in 2020-21.)
+    cur.execute("""UPDATE epl.appearances a SET
+                     fouls_committed = (SELECT count(*) FROM epl.incidents i WHERE i.match_id = a.match_id
+                                        AND i.offender_player_id = a.player_id AND i.type IN %(t)s),
+                     fouls_suffered  = (SELECT count(*) FROM epl.incidents i WHERE i.match_id = a.match_id
+                                        AND i.fouled_player_id = a.player_id AND i.type IN %(t)s)
+                   WHERE a.match_id = %(m)s""", {"t": PLAYER_FOULS, "m": mid})
+    fc = Counter(r.get("offender_player_id") for r in incidents if r["type"] in PLAYER_FOULS)
+    hb = Counter(r.get("offender_player_id") for r in incidents if r["type"] == "handball")
+    espn = [(p, int(n)) for p, n, _ in m.stats if n is not None]
+    agree = sum(1 for p, n in espn if n in (fc[p], fc[p] + hb[p]))  # ESPN's stat, with or without handballs
+
     # Cross-check parsed fouls (incl. penalties, dangerous play, handballs) against the PL site's team totals.
     stats = fetch_pl(f"/v3/matches/{mid}/stats", os.path.join(raw_pl, f"{mid}_stats.json"))
     pl = {s["side"].lower(): int(s["stats"].get("fkFoulLost", 0)) for s in stats}
@@ -403,7 +412,7 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
         if ours[team] != pl.get(side):
             diffs[side] = (ours[team], pl.get(side))
             review(cur, "incident_counts", mid, f"{side} fouls: ESPN commentary {ours[team]} vs PL site {pl.get(side)}")
-    return incidents, diffs
+    return incidents, diffs, (agree, len(espn))
 
 
 def main():
@@ -427,6 +436,7 @@ def main():
         matches = matches[:args.limit]
 
     boards, var_seen, types, mismatched, missing = {}, Counter(), Counter(), [], []
+    player_agree = [0, 0]
     for row in matches:
         mid, kickoff, home, away, hs, as_, uk_date = row
         events = []
@@ -455,7 +465,7 @@ def main():
                     for espn_id, ours in ((eh, home), (ea, away)):
                         team_link[espn_id] = ours
                         link(cur, "team", ours, espn_id)  # no-op if already linked
-                    incidents, diffs = load_match(cur, row, ev, {eh: home, ea: away}, raw_espn, raw_pl)
+                    incidents, diffs, pa = load_match(cur, row, ev, {eh: home, ea: away}, raw_espn, raw_pl)
                 conn.close()
                 break
             except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
@@ -466,11 +476,17 @@ def main():
         var_seen.update(r["var_outcome"] for r in incidents if r["type"] == "var_decision")
         if diffs:
             mismatched.append((mid, diffs))
+        player_agree[0] += pa[0]
+        player_agree[1] += pa[1]
     conn.close()
     print(f"{args.season}: ESPN loaded {len(matches) - len(missing)} matches; no ESPN event for {len(missing)}")
     print("incidents by type:", dict(types))
     print("VAR outcomes seen:", dict(var_seen))
     print(f"foul count mismatches vs PL site: {len(mismatched)} matches", mismatched[:5])
+    a, n = player_agree
+    rate = a / n if n else 0
+    print(f"{'PASS' if rate >= 0.99 else 'WARN'}  player fouls vs ESPN's player stat: {rate:.1%} of {n} agree "
+          f"(with or without handballs; limit 99%)")
 
 
 if __name__ == "__main__":

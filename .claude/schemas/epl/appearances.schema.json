@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Appearance",
-  "description": "One row per player per match. Combines Premier League site (lineups, subs, cards) and ESPN (foul counts, matched by match + team + shirt number).",
+  "description": "One row per player per match. Combines Premier League site (lineups, subs, cards) and ESPN (foul counts from commentary incidents).",
   "type": "object",
   "required": [
     "match_id",
@@ -53,7 +53,7 @@
         "integer",
         "null"
       ],
-      "description": "From ESPN player stats. Null if the ESPN player could not be matched.",
+      "description": "Fouls, penalties conceded and dangerous play committed, counted from incidents (ESPN commentary). Handballs are separate incidents. Same definition every season; ESPN's own player stat is only a cross-check, because it counted handballs in some seasons and not others.",
       "minimum": 0
     },
     "fouls_suffered": {
@@ -61,7 +61,7 @@
         "integer",
         "null"
       ],
-      "description": "From ESPN player stats. Null if unmatched.",
+      "description": "Fouls suffered, counted from incidents the same way as fouls_committed.",
       "minimum": 0
     },
     "yellow_cards": {
