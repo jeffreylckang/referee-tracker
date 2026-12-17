@@ -30,7 +30,20 @@ from db import ROOT, connect
 from pl_site import fetch as fetch_pl, search_key
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
-VAR_TYPES = {"VAR - Referee decision cancelled", "Deleted After Review"}
+# ESPN VAR labels: 2022+ say whether the on-field call was cancelled or confirmed; older labels name the
+# on-field call itself ("VAR - Goal Awarded" + "VAR Decision: No Goal" = goal overturned).
+ON_FIELD = {"VAR - Goal Awarded": "goal", "VAR - Goal Not Awarded": "no_goal", "VAR - Penalty Awarded": "penalty",
+            "VAR - Penalty Not Awarded": "no_penalty", "VAR - Red Card Given": "red"}
+CHANGED = {"goal": "goal_awarded", "no_goal": "goal_overturned", "penalty": "penalty_awarded",
+           "no_penalty": "penalty_cancelled", "red": "red_card_given", "no_red": "red_card_cancelled"}
+KEPT = {"goal": "goal_confirmed", "no_goal": "no_goal_confirmed", "penalty": "penalty_confirmed",
+        "no_penalty": "no_penalty_confirmed", "red": "red_card_confirmed", "no_red": "no_red_card_confirmed"}
+NO_LABEL = {"goal": "goal_confirmed", "no_goal": "goal_overturned", "penalty": "penalty_awarded",
+            "no_penalty": "penalty_cancelled", "red": "red_card_given", "no_red": "red_card_cancelled"}
+
+
+def is_var(kind):
+    return bool(kind) and (kind.startswith("VAR") or kind == "Deleted After Review")
 PEN_OUTCOME = {"Penalty - Scored": "scored", "Penalty - Saved": "saved", "Penalty - Missed": "missed",
                "Penalty - Hit Woodwork": "missed"}  # off the post/bar = not scored
 FOUL_LIKE = ("foul", "penalty", "dangerous_play", "handball")  # the PL site's fkFoulLost counts handballs too
@@ -59,19 +72,26 @@ def parse_time(display):
     return (int(m.group(1)), int(m.group(2)) if m.group(2) else None) if m else (None, None)
 
 
-def var_outcome(text):
-    if "GOAL OVERTURNED" in text or "VAR Decision: No Goal" in text:
+def var_outcome(text, kind=None):
+    """Final VAR decision, and whether it changed the referee's on-field call when the label tells us."""
+    if "GOAL OVERTURNED" in text:
         return "goal_overturned"
-    if text.startswith("VAR Decision: Goal"):
-        return "goal_confirmed"
-    if text.startswith("VAR Decision: Penalty"):
-        return "penalty_awarded"
-    if text.startswith("VAR Decision: No Penalty"):
-        return "penalty_cancelled"
     if text.startswith("VAR Decision: Card upgraded"):
         return "card_upgraded"
-    if text.startswith("VAR Decision: No Red Card"):
-        return "red_card_cancelled"
+    if text.startswith("VAR Decision: No card change"):
+        return "card_confirmed"
+    if text.startswith("VAR Decision: Other Decision"):
+        return "other_cancelled" if kind == "VAR - Referee decision cancelled" else "other_confirmed"
+    for prefix, final in (("No Goal", "no_goal"), ("Goal", "goal"), ("No Penalty", "no_penalty"),
+                          ("Penalty", "penalty"), ("No Red Card", "no_red"), ("Red Card", "red")):
+        if text.startswith("VAR Decision: " + prefix):
+            if kind == "VAR - Referee decision cancelled":
+                return CHANGED[final]
+            if kind == "VAR - Referee decision confirmed":
+                return KEPT[final]
+            if kind in ON_FIELD:
+                return KEPT[final] if ON_FIELD[kind] == final else CHANGED[final]
+            return NO_LABEL[final]
     m = re.match(r"VAR Decision: ([^(]+?)\.?$", text)  # new wording: kept, reported in the run summary
     return m.group(1).lower().replace(" ", "_") if m else "unknown"
 
@@ -222,17 +242,17 @@ def build_incidents(m, commentary):
             add("handball", g, offender_player_id=m.player(parts[0] if parts else None, t) or m.player(name, t),
                 offender_team_id=t)
 
-        elif kind in VAR_TYPES and not text.startswith(("VAR Decision", "GOAL OVERTURNED")):
+        elif is_var(kind) and not text.startswith(("VAR Decision", "GOAL OVERTURNED")):
             # ESPN sometimes mistypes ordinary lines as VAR (seen: a foul, an own goal)
             if text.startswith("Foul by"):
                 name, team_name = name_team(text, r"Foul by (.+?) \((.+?)\)")
                 t = m.team(team_name)
                 add("foul", g, offender_player_id=m.player(name, t), offender_team_id=t, fouled_team_id=m.other(t))
 
-        elif kind in VAR_TYPES:
-            name, team_name = name_team(text, r"VAR Decision: (?:Card upgraded|No Red Card) (.+?) \((.+?)\)")
+        elif is_var(kind) or (not p and text.startswith("VAR Decision")):  # a few decisions come without a play
+            name, team_name = name_team(text, r"VAR Decision: (?:Card upgraded|No card change|No Red Card|Red Card) (.+?) \((.+?)\)")
             t = m.team(team_name)
-            add("var_decision", g, var_outcome=var_outcome(text), var_team=team,
+            add("var_decision", g, var_outcome=var_outcome(text, kind), var_team=team,
                 offender_player_id=m.player(name, t), offender_team_id=t)
 
         elif kind in PEN_OUTCOME:
@@ -365,7 +385,7 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
     for r, (iid,) in zip(incidents, ids):
         r["incident_id"] = iid
     for r in incidents:  # VAR "Penalty <team>" -> the penalty it produced
-        if r["type"] == "var_decision" and r["var_outcome"] == "penalty_awarded":
+        if r["type"] == "var_decision" and r["var_outcome"] in ("penalty_awarded", "penalty_confirmed"):
             pens = [x for x in incidents if x["type"] == "penalty" and x.get("fouled_team_id") == r.get("var_team")
                     and abs(x["minute"] - r["minute"]) <= 5]
             if pens:

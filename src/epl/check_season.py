@@ -93,8 +93,10 @@ def main():
            f"{rate:.1%} of {n} appearances agree (limit {PLAYER_FOUL_MIN:.0%})")
 
     var = dict(rows(f"SELECT var_outcome, count(*) FROM epl.incidents WHERE {m} AND type = 'var_decision' GROUP BY 1"))
-    known = {"goal_overturned", "goal_confirmed", "penalty_awarded", "penalty_cancelled", "card_upgraded",
-             "red_card_cancelled", "other_decision_cancelled"}
+    known = {"goal_overturned", "goal_awarded", "goal_confirmed", "no_goal_confirmed",
+             "penalty_awarded", "penalty_cancelled", "penalty_confirmed", "no_penalty_confirmed",
+             "card_upgraded", "card_confirmed", "red_card_given", "red_card_cancelled", "red_card_confirmed",
+             "no_red_card_confirmed", "other_cancelled", "other_confirmed"}
     new = {k: v for k, v in var.items() if k not in known}
     report("PASS" if not new else "WARN", "VAR outcomes", f"new wordings: {new}" if new else f"{sum(var.values())}, all known")
 
