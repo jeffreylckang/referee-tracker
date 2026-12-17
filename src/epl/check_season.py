@@ -9,7 +9,7 @@ import argparse
 from db import connect
 
 # Thresholds learned from 2024-25 (see .claude/skills/load-epl-season/SKILL.md)
-FOUL_MISMATCH_MAX = 0.05     # share of matches whose team fouls differ from the PL site
+FOUL_MISMATCH_MAX = 0.05     # share of matches whose team fouls differ from the PL site by 2+
 PLAYER_FOUL_MIN = 0.99       # share of appearances where parsed fouls == ESPN's own count
 
 
@@ -71,10 +71,16 @@ def main():
                        AND (offender_team_id IS NULL OR offender_player_id IS NULL) GROUP BY 1""")
     report("PASS" if not missing else "WARN", "every decision has a team and player", missing or "all linked")
 
-    mism = one(f"SELECT count(DISTINCT match_id) FROM epl.needs_review WHERE entity_type = 'incident_counts' AND NOT resolved AND {m}")[0]
+    # reason reads "home fouls: ESPN commentary 10 vs PL site 11"; off by 1 is accepted (the site notes it)
+    diffs = rows(f"""SELECT match_id, max(abs(substring(reason from 'commentary (\\d+)')::int
+                                        - substring(reason from 'PL site (\\d+)')::int))
+                     FROM epl.needs_review WHERE entity_type = 'incident_counts' AND NOT resolved AND {m} GROUP BY 1""")
+    off1 = sum(1 for _, d in diffs if d == 1)
+    mism = len(diffs) - off1
     share = mism / with_inc if with_inc else 0  # only matches that have ESPN incidents can be compared
     report("PASS" if share <= FOUL_MISMATCH_MAX else "WARN", "team fouls vs PL site",
-           f"{with_inc - mism} of {with_inc} compared matches agree exactly ({mism} differ; limit {FOUL_MISMATCH_MAX:.0%})")
+           f"{with_inc - len(diffs)} of {with_inc} agree exactly, {off1} off by 1 (accepted), "
+           f"{mism} off by 2+ (limit {FOUL_MISMATCH_MAX:.0%})")
 
     agree, n = one(f"""SELECT count(*) FILTER (WHERE a.fouls_committed = coalesce(x.n, 0)), count(*)
                        FROM epl.appearances a LEFT JOIN (

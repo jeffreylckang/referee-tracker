@@ -1,22 +1,23 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "MatchOfficial",
-  "description": "Who worked each match and in what role. Source: Premier League site. VAR roles exist from 2019-20 only. Around 2010 the site lists only the referee; assistants appear by ~2015.",
+  "description": "Who worked each match and in what role. Source: Premier League site. VAR roles exist from 2019-20 only. Around 2010 the site lists only the referee; assistants appear by ~2015. If the PL site lists no referee, ESPN's referee is used (source 'espn'), matched to an existing official by exact name.",
   "type": "object",
   "required": [
     "match_id",
     "official_id",
     "role",
-    "role_raw"
+    "role_raw",
+    "source"
   ],
   "properties": {
     "match_id": {
       "type": "string",
-      "description": "→ matches.match_id"
+      "description": "\u2192 matches.match_id"
     },
     "official_id": {
       "type": "integer",
-      "description": "→ officials.official_id"
+      "description": "\u2192 officials.official_id"
     },
     "role": {
       "type": "string",
@@ -33,6 +34,14 @@
     "role_raw": {
       "type": "string",
       "description": "Source's original label, e.g. 'Assistant Referee#1', 'Video Assistant Referee'."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "pl_site",
+        "espn"
+      ],
+      "description": "Which source named this official. 'espn' only for a referee the PL site omits; the website notes it."
     }
   },
   "additionalProperties": false

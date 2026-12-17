@@ -39,11 +39,11 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 |---|---|---|
 | matches | 380 | PL site matchweek listing changed. Inspect `data/raw/.../pl_site/matchweek_*.json` |
 | 38 per team | all 20 | Postponed or abandoned match, or a team ID changed |
-| referee on every match | 0 missing | Early seasons may list only the referee; that's fine. Missing referees are not fine |
+| referee on every match | 0 missing | If the PL site omits the referee, `espn.py` uses ESPN's (`source = 'espn'`, exact name match, else `needs_review`). Still missing after ESPN = FAIL |
 | roles | 6 per match from 2019-20 | Before 2019-20 there is no VAR or Assistant VAR, and early seasons may lack assistants. Expected, not a bug |
 | ESPN event found | all finished | Kickoff or score differs between sources. See `needs_review` (entity `match`) |
 | every decision has team + player | all linked | A new name or team variant. Check the `needs_review` player rows and extend `Match.player` / `Match.team` in `espn.py` |
-| team fouls vs PL site | ≥95% exact | A few ±1–2 differences are real source disagreements: leave them in `needs_review`. Many mismatches means a commentary format changed, so sample it |
+| team fouls vs PL site | ≥95% within ±1 | The PL total is official. ±1 is accepted, stays in `needs_review`, and gets a note on the site. Many 2+ differences means a commentary format changed, so sample it |
 | player fouls vs ESPN count | ≥99% | Same as above |
 | VAR outcomes | all known | A new wording. Add it to `var_outcome()` in `espn.py` and to the known list in `check_season.py` |
 

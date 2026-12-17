@@ -319,12 +319,32 @@ def link(cur, entity, our_id, source_id, source_name=None):
                 (entity, str(our_id), source_id, source_name))
 
 
+def referee_fallback(cur, mid, summary):
+    """Use ESPN's referee only when the PL site lists none; exact name match to an existing official."""
+    cur.execute("SELECT 1 FROM epl.match_officials WHERE match_id = %s AND role = 'Referee'", (mid,))
+    if cur.fetchone():
+        return
+    refs = [o for o in summary.get("gameInfo", {}).get("officials", []) if o.get("order") == 1]
+    name = refs[0]["fullName"].strip() if refs else None
+    if not name:
+        return
+    cur.execute("SELECT official_id FROM epl.officials WHERE search_key = %s", (search_key(name),))
+    found = cur.fetchall()
+    if len(found) == 1:
+        cur.execute("INSERT INTO epl.match_officials (match_id, official_id, role, role_raw, source) "
+                    "VALUES (%s, %s, 'Referee', 'Referee', 'espn')", (mid, found[0][0]))
+    else:
+        review(cur, "official", mid, f"PL site has no referee; ESPN names '{name}', no single exact match",
+               source_name=name)
+
+
 def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
     mid, _, home, away = row[:4]
     summary = fetch_espn(f"{ESPN}/summary?event={ev['id']}", os.path.join(raw_espn, f"{ev['id']}_summary.json"))
     link(cur, "match", mid, ev["id"], ev["name"])
     # this run re-creates this match's ESPN review items, so clear the open ones from earlier runs
     cur.execute("DELETE FROM epl.needs_review WHERE match_id = %s AND source = 'espn' AND NOT resolved", (mid,))
+    referee_fallback(cur, mid, summary)
     m = Match(cur, mid, summary, espn_teams)
     for espn_id, label in m.unmatched:
         review(cur, "player", mid, f"ESPN player not matched by shirt number: {label}", source_id=espn_id)
