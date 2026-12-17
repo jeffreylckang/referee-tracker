@@ -200,6 +200,9 @@ def build_incidents(m, commentary):
             add("card", g, card_type=card, card_reason=reason.group(1) if reason else None,
                 offender_player_id=m.player(parts[0] if parts else None, t) or m.player(name, t), offender_team_id=t)
 
+        elif kind == "Offside" and "offside" not in text.lower():
+            pass  # mistyped: 2021-22 has 2 saved shots typed Offside; checked by hand, no offside given
+
         elif kind == "Offside":
             # participants are unreliable here (often the passer); the text names the offside player
             # 2023-24 also uses "Offside, Team. X tries a through ball, but Y is caught offside."

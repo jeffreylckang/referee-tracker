@@ -54,6 +54,7 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 - Penalty outcome play types: `Penalty - Scored`, `- Saved`, `- Missed`, `- Hit Woodwork` (stored as missed; first seen in 2023-24). An unknown `Penalty - …` type stops the run on purpose.
 - A second yellow is typed `Red Card`, with the text "Second yellow card to…".
 - Offside `participants` name the wrong player (often the passer). Use the text. 2023-24 also has "X tries a through ball, but Y is caught offside" (445 lines).
+- ESPN occasionally types a saved shot as `Offside` (2 in 2021-22, checked by hand: no offside). Lines typed Offside without the word "offside" are skipped.
 - ESPN occasionally types an ordinary line as VAR (a "Foul by…", an own goal). Only "VAR Decision…" / "GOAL OVERTURNED…" text counts as VAR.
 - A `Handball` play can carry only "Y wins a free kick" (2022-23, once): stored with the other team as offender, no offending player, so it stays in needs_review.
 - Neon drops connections after a few hundred transactions: loaders open a fresh connection per match, download before writing, and retry a match once (2022-23 run: 4 retries, all recovered).
