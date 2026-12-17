@@ -322,10 +322,9 @@ def find_event(events, kickoff, home, away, hs, as_, team_link):
     known = [c for c in cands if team_link.get(c[1]) == home and team_link.get(c[2]) == away]
     if known:
         return known[0]
-    fresh = [c for c in cands if c[1] not in team_link and c[2] not in team_link]
-    if len(cands) == 1 and not (team_link.get(cands[0][1], home) != home or team_link.get(cands[0][2], away) != away):
-        return cands[0]
-    return fresh[0] if len(fresh) == 1 else None
+    # otherwise: the one candidate no learned link contradicts (a newly promoted team may not be linked yet)
+    fits = [c for c in cands if team_link.get(c[1], home) == home and team_link.get(c[2], away) == away]
+    return fits[0] if len(fits) == 1 else None
 
 
 def review(cur, entity, match_id, reason, source_id=None, source_name=None):

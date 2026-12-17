@@ -118,8 +118,9 @@ def load_match(cur, season, m, raw_dir):
             oid = cur.fetchone()[0]
             cur.execute("INSERT INTO epl.source_ids (entity_type, our_id, source, source_name) "
                         "VALUES ('official', %s, 'pl_site', %s)", (str(oid), p["name"]))
-        cur.execute("INSERT INTO epl.match_officials (match_id, official_id, role, role_raw) VALUES (%s, %s, %s, %s)",
-                    (mid, oid, ROLES[o["type"]], o["type"]))
+        # a role listed twice (seen once: an injured assistant replaced by the fourth official) keeps the first person
+        cur.execute("INSERT INTO epl.match_officials (match_id, official_id, role, role_raw) VALUES (%s, %s, %s, %s) "
+                    "ON CONFLICT (match_id, role) DO NOTHING", (mid, oid, ROLES[o["type"]], o["type"]))
 
     # Players and appearances: the whole matchday squad, including unused substitutes.
     lineups = fetch(f"/v3/matches/{mid}/lineups", os.path.join(raw_dir, f"{mid}_lineups.json"))
