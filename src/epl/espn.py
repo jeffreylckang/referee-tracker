@@ -322,7 +322,20 @@ def find_event(events, kickoff, home, away, hs, as_, team_link):
         return known[0]
     # otherwise: the one candidate no learned link contradicts (a newly promoted team may not be linked yet)
     fits = [c for c in cands if team_link.get(c[1], home) == home and team_link.get(c[2], away) == away]
-    return fits[0] if len(fits) == 1 else None
+    if len(fits) == 1:
+        return fits[0]
+    if cands:
+        return None
+    # ESPN's kickoff time is sometimes wrong (late 2015-16: placeholders like 14:00). Same date and score is
+    # enough only when both ESPN teams are already linked to ours.
+    day = kickoff.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    same_day = []
+    for ev in {e["id"]: e for e in events}.values():
+        side = {c["homeAway"]: c for c in ev["competitions"][0]["competitors"]}
+        if (ev["date"][:10] == day and (int(side["home"]["score"]), int(side["away"]["score"])) == (hs, as_)
+                and team_link.get(side["home"]["team"]["id"]) == home and team_link.get(side["away"]["team"]["id"]) == away):
+            same_day.append((ev, side["home"]["team"]["id"], side["away"]["team"]["id"]))
+    return same_day[0] if len(same_day) == 1 else None
 
 
 def review(cur, entity, match_id, reason, source_id=None, source_name=None):
