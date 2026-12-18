@@ -1,0 +1,36 @@
+# Daily EPL collection: loads new and recent Premier League matches into Neon.
+# A crash fails the run, and GitHub emails the repo owner. Check problems go to epl.needs_review.
+name: EPL daily
+on:
+  schedule:
+    - cron: "0 6 * * *"  # 06:00 UTC = 6am UK in winter, 7am in summer; GitHub may start it late
+  workflow_dispatch:      # "Run workflow" button for manual runs
+permissions:
+  contents: read
+  actions: write          # for the keep-alive step
+concurrency:
+  group: epl-daily        # never two runs at once
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install psycopg2-binary requests python-dotenv
+      - name: PL site (fixtures, results, squads, officials)
+        run: python3 src/epl/pl_site.py --recent
+      - name: ESPN (referee decisions, player fouls)
+        run: python3 src/epl/espn.py --recent
+      - name: Season checks
+        run: python3 src/epl/check_season.py --season "$(python3 -c 'import sys; sys.path.insert(0, "src/epl"); from pl_site import current_season; print(current_season())')"
+      - name: Keep the schedule alive
+        # GitHub switches off scheduled workflows in public repos after 60 days without repo activity;
+        # re-enabling it through the API resets that clock.
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/epl-daily.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
