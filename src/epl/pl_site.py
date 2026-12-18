@@ -28,6 +28,8 @@ ROLES = {
     "Referee": "Referee",
     "Assistant Referee#1": "Assistant Referee 1",
     "Assistant Referee#2": "Assistant Referee 2",
+    "Lineman#1": "Assistant Referee 1",  # older label (2016-17 and before)
+    "Lineman#2": "Assistant Referee 2",
     "Fourth official": "Fourth Official",
     "Video Assistant Referee": "VAR",
     "Assistant VAR Official": "Assistant VAR",

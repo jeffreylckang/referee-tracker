@@ -54,6 +54,7 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 - Penalty outcome play types: `Penalty - Scored`, `- Saved`, `- Missed`, `- Hit Woodwork` (stored as missed; first seen in 2023-24). An unknown `Penalty - …` type stops the run on purpose.
 - A second yellow is typed `Red Card`, with the text "Second yellow card to…".
 - Offside `participants` name the wrong player (often the passer). Use the text. 2023-24 also has "X tries a through ball, but Y is caught offside" (445 lines).
+- Up to 2016-17 the PL site calls assistants `Lineman#1` / `Lineman#2`. They map to Assistant Referee 1/2; `role_raw` keeps the original label.
 - The PL site can list a role twice (West Ham v Arsenal, 12 Jan 2019: two Assistant Referee 2s, the second also fourth official). The first person listed is kept, by decision.
 - Two matches can kick off at the same time with the same score. Team links learned from other seasons break the tie; a newly promoted team may be unlinked, which is fine as long as no link contradicts the candidate.
 - ESPN occasionally types a saved shot as `Offside` (2 in 2021-22, checked by hand: no offside). Lines typed Offside without the word "offside" are skipped.
