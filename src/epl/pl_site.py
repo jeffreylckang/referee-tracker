@@ -145,7 +145,10 @@ def load_match(cur, season, m, raw_dir):
     players, apps = [], []
     for side, ev_side in (("home_team", "homeTeam"), ("away_team", "awayTeam")):
         team_id = lineups[side]["teamId"]
-        starters = {pid for line in lineups[side]["formation"]["lineup"] for pid in line}
+        lineup = lineups[side]["formation"].get("lineup")
+        # rarely no formation (seen once, 2015-16): non-"Substitute" players are the starters (agrees in 7356/7360)
+        starters = ({pid for line in lineup for pid in line} if lineup else
+                    {p["id"] for p in lineups[side]["players"] if p["position"] != "Substitute"})
         on = {s["playerOnId"]: int(s["time"]) for s in events[ev_side]["subs"]}
         off = {s["playerOffId"]: int(s["time"]) for s in events[ev_side]["subs"]}
         yellows, reds = {}, {}
