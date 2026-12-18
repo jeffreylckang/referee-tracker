@@ -9,7 +9,7 @@ Each league has its own folder and its own tables (in the database, its own Post
 
 ## EPL (`epl/`) — active
 
-Premier League matches only (no cups), 2013-14 season onward.
+Premier League matches only (no cups), 2014-15 season onward. 2013-14 was dropped (Dec 2026): about 29% of ESPN's commentary labels sit on the wrong line that season.
 
 | Schema | Description |
 |---|---|
@@ -36,7 +36,7 @@ Referee of an incident = the match's official with role 'Referee'
 | Source | Provides | Coverage |
 |---|---|---|
 | Premier League site (`sdp-prem-prod.premier-league-prod.pulselive.com/api`, undocumented) | **Anchor.** Matches, teams, players, lineups, subs, cards, full officiating crew, team foul totals | 2008-09+ (assistants ~2015+, VAR 2019-20+) |
-| ESPN (`site.api.espn.com/.../soccer/eng.1`, unofficial) | Commentary → incidents (fouler + fouled per foul, penalties, VAR, etc.); per-player fouls committed/suffered | Full commentary 2013-14+ |
+| ESPN (`site.api.espn.com/.../soccer/eng.1`, unofficial) | Commentary → incidents (fouler + fouled per foul, penalties, VAR, etc.); per-player fouls committed/suffered | Full commentary 2014-15+ (a few matches have none) |
 
 **When a source breaks** (both are undocumented and can change without notice; the PL site has already moved once, from `footballapi.pulselive.com` to `sdp-prem-prod...`):
 1. Look at the saved raw response and the error (status code, changed field names).

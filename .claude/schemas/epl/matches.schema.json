@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Match",
-  "description": "One row per Premier League (league only, no cups) match, 2013-14 onward. Anchor: Premier League site.",
+  "description": "One row per Premier League (league only, no cups) match, 2014-15 onward. Anchor: Premier League site.",
   "type": "object",
   "required": [
     "match_id",

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Team",
-  "description": "One row per club that has played in the Premier League since 2013-14. Seasons in the league are derived from matches, not stored. Other sources' spellings live in source_ids.",
+  "description": "One row per club that has played in the Premier League since 2014-15. Seasons in the league are derived from matches, not stored. Other sources' spellings live in source_ids.",
   "type": "object",
   "required": [
     "team_id",

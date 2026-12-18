@@ -11,7 +11,7 @@ Before changing any table, read `.claude/schemas/epl/` and `.claude/schemas/READ
 
 ## Steps
 
-1. **Confirm the season with the user.** Data starts at `2013-14`. Seasons before that are out of scope.
+1. **Confirm the season with the user.** Data starts at `2014-15`. 2013-14 was dropped by decision: about 29% of ESPN's commentary labels sit on the wrong line that season (0.1% in later seasons). Earlier seasons are out of scope.
 2. **Load the PL site (anchor)**, testing on 3 matches first:
    ```bash
    python3 src/epl/pl_site.py --season <season> --limit 3
