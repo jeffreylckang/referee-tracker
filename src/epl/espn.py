@@ -13,6 +13,7 @@ Raw responses: data/raw/epl/<season>/espn/ (PL site stats go in .../pl_site/).
 
 Usage:
     python3 src/epl/espn.py --season 2024-25 --limit 3
+    python3 src/epl/espn.py --recent          # daily: current season, not yet loaded + last 3 days
 """
 import argparse
 import json
@@ -26,7 +27,7 @@ import psycopg2
 from psycopg2.extras import execute_values
 
 from db import ROOT, connect
-from pl_site import fetch as fetch_pl, get, search_key
+from pl_site import RECHECK_DAYS, current_season, fetch as fetch_pl, forget, get, search_key
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
 # ESPN VAR labels: 2022+ say whether the on-field call was cancelled or confirmed; older labels name the
@@ -440,23 +441,41 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--season", required=True)
+    ap.add_argument("--season", help="e.g. 2024-25 (default with --recent: the current season)")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--recent", action="store_true",
+                    help=f"daily mode: matches not yet loaded from ESPN + the last {RECHECK_DAYS} days, fresh downloads")
     args = ap.parse_args()
+    args.season = args.season or (current_season() if args.recent else ap.error("--season is required"))
     raw_espn = os.path.join(ROOT, "data", "raw", "epl", args.season, "espn")
     raw_pl = os.path.join(ROOT, "data", "raw", "epl", args.season, "pl_site")
 
+    # --recent: only finished matches with no ESPN foul counts yet, or played in the last RECHECK_DAYS days
+    recent_only = """AND (match_date_uk >= (now() AT TIME ZONE 'Europe/London')::date - %(d)s
+                          OR NOT EXISTS (SELECT 1 FROM epl.appearances a
+                                         WHERE a.match_id = m.match_id AND a.fouls_source IS NOT NULL))"""
     conn = connect()
     with conn, conn.cursor() as cur:
-        cur.execute("""SELECT match_id, kickoff_utc, home_team_id, away_team_id, home_score, away_score, match_date_uk
-                       FROM epl.matches WHERE season = %s AND status = 'finished' ORDER BY kickoff_utc, match_id""",
-                    (args.season,))
+        cur.execute(f"""SELECT match_id, kickoff_utc, home_team_id, away_team_id, home_score, away_score, match_date_uk
+                        FROM epl.matches m WHERE season = %(s)s AND status = 'finished' {recent_only if args.recent else ""}
+                        ORDER BY kickoff_utc, match_id""", {"s": args.season, "d": RECHECK_DAYS})
         matches = cur.fetchall()
         cur.execute("SELECT source_id, our_id FROM epl.source_ids WHERE entity_type = 'team' AND source = 'espn'")
         team_link = dict(cur.fetchall())
+        cur.execute("SELECT our_id, source_id FROM epl.source_ids WHERE entity_type = 'match' AND source = 'espn'")
+        espn_event = dict(cur.fetchall())
     conn.close()
     if args.limit:
         matches = matches[:args.limit]
+    if args.recent:  # re-download: scores, commentary and PL stats can still change after the match
+        for mid, *_, uk_date in matches:
+            forget(*(os.path.join(raw_espn, f"scoreboard_{d:%Y%m%d}.json")
+                     for d in (uk_date - timedelta(days=1), uk_date, uk_date + timedelta(days=1))),
+                   os.path.join(raw_espn, f"{espn_event.get(mid)}_summary.json"),
+                   os.path.join(raw_pl, f"{mid}_stats.json"))
+    if not matches:
+        print(f"{args.season}: nothing to load from ESPN")
+        return
 
     boards, var_seen, types, mismatched, missing = {}, Counter(), Counter(), [], []
     player_agree = [0, 0]

@@ -7,13 +7,14 @@ Raw responses are saved under data/raw/epl/<season>/pl_site/ and reused on re-ru
 
 Usage:
     python3 src/epl/pl_site.py --season 2024-25 --limit 3
+    python3 src/epl/pl_site.py --recent          # daily: current season, new + last 3 days, fresh downloads
 """
 import argparse
 import json
 import os
 import time
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import psycopg2
@@ -59,6 +60,23 @@ def get(url, **kw):
                 raise
             print(f"download failed (attempt {attempt}), retrying: {url} ({type(e).__name__})", flush=True)
             time.sleep(5 * attempt)
+
+
+RECHECK_DAYS = 3  # sources sometimes correct a match a day or two later
+
+
+def current_season(today=None):
+    """'2026-27' from July 2026 to June 2027."""
+    today = today or datetime.now(ZoneInfo("Europe/London")).date()
+    y = today.year if today.month >= 7 else today.year - 1
+    return f"{y}-{(y + 1) % 100:02d}"
+
+
+def forget(*raw_files):
+    """Delete saved raw copies so the next fetch downloads fresh data."""
+    for f in raw_files:
+        if os.path.exists(f):
+            os.remove(f)
 
 
 def fetch(path, raw_file):
@@ -206,37 +224,70 @@ def load_match(cur, season, m, raw_dir):
             red_cards = EXCLUDED.red_cards""", apps)
 
 
+def load(season, m, raw_dir):
+    if m["period"] == "FullTime":  # download first: a slow download must not hold a DB transaction open
+        for kind, path in (("officials", "v1/matches/{}/officials"), ("lineups", "v3/matches/{}/lineups"),
+                           ("events", "v1/matches/{}/events")):
+            fetch("/" + path.format(m["matchId"]), os.path.join(raw_dir, f"{m['matchId']}_{kind}.json"))
+    for attempt in (1, 2):  # fresh connection per match; if it still drops mid-write, retry once
+        conn = connect()  # Neon drops long-lived connections after a few hundred transactions
+        try:
+            with conn, conn.cursor() as cur:  # one transaction per match
+                load_match(cur, season, m, raw_dir)
+            conn.close()
+            return
+        except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+            print(f"{m['matchId']}: connection dropped (attempt {attempt}): {str(e).splitlines()[0]}", flush=True)
+            if attempt == 2:
+                raise
+
+
+def recent_targets(season, matches, raw_dir):
+    """Finished matches not yet loaded as finished, or played in the last RECHECK_DAYS days (re-downloaded)."""
+    conn = connect()
+    with conn, conn.cursor() as cur:
+        cur.execute("SELECT match_id FROM epl.matches WHERE season = %s AND status = 'finished'", (season,))
+        loaded = {r[0] for r in cur.fetchall()}
+    conn.close()
+    cutoff = (datetime.now(ZoneInfo("Europe/London")) - timedelta(days=RECHECK_DAYS)).strftime("%Y-%m-%d")
+    out = []
+    for m in matches:
+        if m["period"] == "FullTime" and (m["matchId"] not in loaded or m["kickoff"][:10] >= cutoff):
+            forget(*(os.path.join(raw_dir, f"{m['matchId']}_{k}.json") for k in ("officials", "lineups", "events")))
+            out.append(m)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--season", required=True, help="e.g. 2024-25")
+    ap.add_argument("--season", help="e.g. 2024-25 (default with --recent: the current season)")
     ap.add_argument("--limit", type=int, help="only the first N matches (for testing)")
+    ap.add_argument("--recent", action="store_true",
+                    help=f"daily mode: fresh fixture lists; load new finished matches + the last {RECHECK_DAYS} days")
     args = ap.parse_args()
+    season = args.season or (current_season() if args.recent else ap.error("--season is required"))
 
-    raw_dir = os.path.join(ROOT, "data", "raw", "epl", args.season, "pl_site")
-    matches = season_matches(args.season, raw_dir)
+    raw_dir = os.path.join(ROOT, "data", "raw", "epl", season, "pl_site")
+    if args.recent:  # fixture lists change during a season (results, rescheduled kickoffs)
+        forget(*(os.path.join(raw_dir, f"matchweek_{mw:02d}.json") for mw in range(1, 39)))
+    matches = season_matches(season, raw_dir)
     matches.sort(key=lambda m: (m["kickoff"], m["matchId"]))
+
+    if args.recent:
+        # unplayed matches: refresh kickoff times and status, all in one quick transaction
+        conn = connect()
+        with conn, conn.cursor() as cur:
+            for m in matches:
+                if m["period"] != "FullTime":
+                    load_match(cur, season, m, raw_dir)
+        conn.close()
+        matches = recent_targets(season, matches, raw_dir)
     if args.limit:
         matches = matches[:args.limit]
 
-    done = 0
     for m in matches:
-        if m["period"] == "FullTime":  # download first: a slow download must not hold a DB transaction open
-            for kind, path in (("officials", "v1/matches/{}/officials"), ("lineups", "v3/matches/{}/lineups"),
-                               ("events", "v1/matches/{}/events")):
-                fetch("/" + path.format(m["matchId"]), os.path.join(raw_dir, f"{m['matchId']}_{kind}.json"))
-        for attempt in (1, 2):  # fresh connection per match; if it still drops mid-write, retry once
-            conn = connect()  # Neon drops long-lived connections after a few hundred transactions
-            try:
-                with conn, conn.cursor() as cur:  # one transaction per match
-                    load_match(cur, args.season, m, raw_dir)
-                conn.close()
-                break
-            except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
-                print(f"{m['matchId']}: connection dropped (attempt {attempt}): {str(e).splitlines()[0]}", flush=True)
-                if attempt == 2:
-                    raise
-        done += 1
-    print(f"{args.season}: loaded {done} matches from the PL site")
+        load(season, m, raw_dir)
+    print(f"{season}: loaded {len(matches)} {'new or recent finished ' if args.recent else ''}matches from the PL site")
 
 
 if __name__ == "__main__":

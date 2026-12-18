@@ -33,6 +33,16 @@ Before changing any table, read `.claude/schemas/epl/` and `.claude/schemas/READ
 
 Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser fix, re-run a step and it re-parses from disk with no re-download. To force a fresh download, delete that season's raw folder.
 
+## Daily mode (current season)
+
+```bash
+python3 src/epl/pl_site.py --recent
+python3 src/epl/espn.py --recent
+python3 src/epl/check_season.py --season <current season>
+```
+
+`--recent` defaults to the current season (July–June). It re-downloads the fixture lists and refreshes unplayed matches (status, kickoff time). It loads only finished matches not yet loaded, plus anything played in the last 3 days (`RECHECK_DAYS`), with fresh downloads, since sources sometimes correct a match a day or two later. On a day with no matches it refreshes the fixtures and exits. Unplayed matches count as scheduled, so the season checks pass mid-season; they only look at finished matches for everything else.
+
 ## What the checks mean (baseline: 2024-25, all PASS)
 
 | Check | Expect | If it fails |
