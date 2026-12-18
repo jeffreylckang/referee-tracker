@@ -63,7 +63,10 @@ def main():
     report("PASS" if linked == finished else "FAIL", "ESPN event found", f"{linked} of {finished} finished matches")
 
     with_inc = one(f"SELECT count(DISTINCT match_id) FROM epl.incidents WHERE {m}")[0]
-    report("PASS" if with_inc == finished else "FAIL", "incidents loaded", f"{with_inc} of {finished} matches have incidents")
+    no_pbp = one(f"SELECT count(DISTINCT match_id) FROM epl.appearances WHERE fouls_source = 'espn_stat' AND {m}")[0]
+    report("FAIL" if with_inc + no_pbp < finished else ("WARN" if no_pbp else "PASS"), "incidents loaded",
+           f"{with_inc} of {finished} matches have incidents"
+           + (f"; {no_pbp} have no ESPN play-by-play (player fouls from ESPN's stat, noted on the site)" if no_pbp else ""))
     print("      by type:", dict(rows(f"SELECT type, count(*) FROM epl.incidents WHERE {m} GROUP BY 1 ORDER BY 2 DESC")))
 
     missing = rows(f"""SELECT type, count(*) FROM epl.incidents WHERE {m} AND type <> 'var_decision'
@@ -73,7 +76,7 @@ def main():
     # reason reads "home fouls: ESPN commentary 10 vs PL site 11"; off by 1 is accepted (the site notes it)
     diffs = rows(f"""SELECT match_id, max(abs(substring(reason from 'commentary (\\d+)')::int
                                         - substring(reason from 'PL site (\\d+)')::int))
-                     FROM epl.needs_review WHERE entity_type = 'incident_counts' AND NOT resolved AND {m} GROUP BY 1""")
+                     FROM epl.needs_review WHERE entity_type = 'incident_counts' AND reason LIKE '%%vs PL site%%' AND NOT resolved AND {m} GROUP BY 1""")
     off1 = sum(1 for _, d in diffs if d == 1)
     mism = len(diffs) - off1
     share = mism / with_inc if with_inc else 0  # only matches that have ESPN incidents can be compared

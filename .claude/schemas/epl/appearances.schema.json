@@ -15,15 +15,15 @@
   "properties": {
     "match_id": {
       "type": "string",
-      "description": "→ matches.match_id"
+      "description": "\u2192 matches.match_id"
     },
     "player_id": {
       "type": "string",
-      "description": "→ players.player_id"
+      "description": "\u2192 players.player_id"
     },
     "team_id": {
       "type": "string",
-      "description": "→ teams.team_id. The team the player played for in this match."
+      "description": "\u2192 teams.team_id. The team the player played for in this match."
     },
     "position": {
       "type": [
@@ -75,6 +75,18 @@
       "description": "From Premier League site events.",
       "minimum": 0,
       "maximum": 1
+    },
+    "fouls_source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "incidents",
+        "espn_stat",
+        null
+      ],
+      "description": "Where fouls_committed/suffered came from. 'incidents' normally; 'espn_stat' (ESPN's own player stat) only for matches where ESPN has no play-by-play commentary, so there are no itemized decisions. The website notes 'espn_stat' matches. Null until ESPN is loaded."
     }
   },
   "additionalProperties": false

@@ -371,6 +371,7 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
         review(cur, "player", mid, f"ESPN player not matched by shirt number: {label}", source_id=espn_id)
     for espn_id, ours in m.espn_to_ours.items():
         link(cur, "player", ours, espn_id)
+    play_by_play = any(x.get("play") for x in summary.get("commentary", []))
     incidents = build_incidents(m, summary.get("commentary", []))
     cur.execute("DELETE FROM epl.incidents WHERE match_id = %s", (mid,))
     ids = execute_values(cur, f"INSERT INTO epl.incidents ({', '.join(INC_COLS)}) VALUES %s RETURNING incident_id",
@@ -389,7 +390,19 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
 
     # Player fouls come from our incidents: one definition for every season. Handballs are separate incidents.
     # (ESPN's player stat counted handballs in 2019-20, not from 2021-22, and switched back and forth in 2020-21.)
-    cur.execute("""UPDATE epl.appearances a SET
+    if not play_by_play:
+        # no play-by-play (seen in 2015-16: none, or only a journalist's live blog): fall back to ESPN's player
+        # stat, marked 'espn_stat' so the website can say so. Players ESPN doesn't list stay null.
+        cur.execute("UPDATE epl.appearances SET fouls_committed = NULL, fouls_suffered = NULL, fouls_source = NULL "
+                    "WHERE match_id = %s", (mid,))
+        execute_values(cur, """UPDATE epl.appearances a SET fouls_committed = v.fc, fouls_suffered = v.fs,
+                                      fouls_source = 'espn_stat'
+                               FROM (VALUES %s) v(mid, pid, fc, fs) WHERE a.match_id = v.mid AND a.player_id = v.pid""",
+                       [(mid, p, int(float(fc)) if fc is not None else None, int(float(fs)) if fs is not None else None)
+                        for p, fc, fs in m.stats], template="(%s, %s, %s::smallint, %s::smallint)")
+        review(cur, "incident_counts", mid, "no ESPN play-by-play: player fouls from ESPN's player stat, no itemized decisions")
+        return incidents, {}, (0, 0)
+    cur.execute("""UPDATE epl.appearances a SET fouls_source = 'incidents',
                      fouls_committed = (SELECT count(*) FROM epl.incidents i WHERE i.match_id = a.match_id
                                         AND i.offender_player_id = a.player_id AND i.type IN %(t)s),
                      fouls_suffered  = (SELECT count(*) FROM epl.incidents i WHERE i.match_id = a.match_id
