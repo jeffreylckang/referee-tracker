@@ -120,7 +120,19 @@ def load_match(cur, season, m, raw_dir):
     # Officials: no source has IDs, so the PL site's name is linked to our own ID via source_ids.
     officials = fetch(f"/v1/matches/{mid}/officials", os.path.join(raw_dir, f"{mid}_officials.json"))
     cur.execute("DELETE FROM epl.match_officials WHERE match_id = %s", (mid,))
-    for o in officials["matchOfficials"]:
+    # A role listed twice (an injured official replaced mid-match by the fourth official): keep the person who
+    # isn't also listed in another role, i.e. the one originally appointed. Seen in Jan 2019 and Sep 2013.
+    listed = officials["matchOfficials"]
+    keep = []
+    for o in listed:
+        same_role = [x for x in listed if x["type"] == o["type"]]
+        if len(same_role) > 1:
+            other_roles = lambda x: any(y["official"]["name"] == x["official"]["name"] and y["type"] != x["type"] for y in listed)
+            original = [x for x in same_role if not other_roles(x)] or same_role
+            if o is not original[0]:
+                continue
+        keep.append(o)
+    for o in keep:
         p = o["official"]
         cur.execute("SELECT our_id FROM epl.source_ids WHERE entity_type = 'official' AND source = 'pl_site' "
                     "AND source_id IS NULL AND source_name = %s", (p["name"],))
@@ -134,9 +146,8 @@ def load_match(cur, season, m, raw_dir):
             oid = cur.fetchone()[0]
             cur.execute("INSERT INTO epl.source_ids (entity_type, our_id, source, source_name) "
                         "VALUES ('official', %s, 'pl_site', %s)", (str(oid), p["name"]))
-        # a role listed twice (seen once: an injured assistant replaced by the fourth official) keeps the first person
-        cur.execute("INSERT INTO epl.match_officials (match_id, official_id, role, role_raw) VALUES (%s, %s, %s, %s) "
-                    "ON CONFLICT (match_id, role) DO NOTHING", (mid, oid, ROLES[o["type"]], o["type"]))
+        cur.execute("INSERT INTO epl.match_officials (match_id, official_id, role, role_raw) VALUES (%s, %s, %s, %s)",
+                    (mid, oid, ROLES[o["type"]], o["type"]))
 
     # Players and appearances: the whole matchday squad, including unused substitutes.
     lineups = fetch(f"/v3/matches/{mid}/lineups", os.path.join(raw_dir, f"{mid}_lineups.json"))
