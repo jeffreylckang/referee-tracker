@@ -16,6 +16,7 @@ import unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import psycopg2
 import requests
 from psycopg2.extras import execute_values
 
@@ -45,13 +46,26 @@ def search_key(name):
     return " ".join(plain.lower().split())
 
 
+def get(url, **kw):
+    """requests.get that tries 3 times on a timeout or dropped connection (both sites do this now and then)."""
+    for attempt in (1, 2, 3):
+        try:
+            r = requests.get(url, timeout=30, **kw)
+            r.raise_for_status()
+            return r
+        except (requests.ConnectionError, requests.Timeout) as e:
+            if attempt == 3:
+                raise
+            print(f"download failed (attempt {attempt}), retrying: {url} ({type(e).__name__})", flush=True)
+            time.sleep(5 * attempt)
+
+
 def fetch(path, raw_file):
     """Return JSON for path, using the saved raw copy if there is one."""
     if os.path.exists(raw_file):
         with open(raw_file, encoding="utf-8") as f:
             return json.load(f)
-    r = requests.get(API + path, headers=HEADERS, timeout=30)
-    r.raise_for_status()
+    r = get(API + path, headers=HEADERS)
     os.makedirs(os.path.dirname(raw_file), exist_ok=True)
     with open(raw_file, "w", encoding="utf-8") as f:
         f.write(r.text)
@@ -194,10 +208,17 @@ def main():
             for kind, path in (("officials", "v1/matches/{}/officials"), ("lineups", "v3/matches/{}/lineups"),
                                ("events", "v1/matches/{}/events")):
                 fetch("/" + path.format(m["matchId"]), os.path.join(raw_dir, f"{m['matchId']}_{kind}.json"))
-        conn = connect()  # fresh connection per match: Neon drops long-lived ones after a few hundred transactions
-        with conn, conn.cursor() as cur:  # one transaction per match
-            load_match(cur, args.season, m, raw_dir)
-        conn.close()
+        for attempt in (1, 2):  # fresh connection per match; if it still drops mid-write, retry once
+            conn = connect()  # Neon drops long-lived connections after a few hundred transactions
+            try:
+                with conn, conn.cursor() as cur:  # one transaction per match
+                    load_match(cur, args.season, m, raw_dir)
+                conn.close()
+                break
+            except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+                print(f"{m['matchId']}: connection dropped (attempt {attempt}): {str(e).splitlines()[0]}", flush=True)
+                if attempt == 2:
+                    raise
         done += 1
     print(f"{args.season}: loaded {done} matches from the PL site")
 

@@ -62,6 +62,7 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 - ESPN occasionally types an ordinary line as VAR (a "Foul by…", an own goal). Only "VAR Decision…" / "GOAL OVERTURNED…" text counts as VAR.
 - A `Handball` play can carry only "Y wins a free kick" (2022-23, once): stored with the other team as offender, no offending player, so it stays in needs_review.
 - Neon drops connections after a few hundred transactions: loaders open a fresh connection per match, download before writing, and retry a match once (2022-23 run: 4 retries, all recovered).
+- Downloads from both sites sometimes time out or get reset: each download is tried 3 times, 5–10 s apart. If a run still stops, re-run it; saved downloads are reused.
 - The PL site sometimes omits the referee (8 matches in 2022-23) while listing the rest of the crew.
 - Re-runs clear a match's open ESPN review items first, so `needs_review` reflects the latest run only.
 - Text-only lines (no `play`): handball penalties ("Penalty conceded… hand ball"), dives ("deems it simulation"), and some "Foul by" + "wins a free kick" pairs.

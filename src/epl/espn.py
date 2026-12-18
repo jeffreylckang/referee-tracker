@@ -23,11 +23,10 @@ from collections import Counter, defaultdict
 from datetime import timedelta, timezone
 
 import psycopg2
-import requests
 from psycopg2.extras import execute_values
 
 from db import ROOT, connect
-from pl_site import fetch as fetch_pl, search_key
+from pl_site import fetch as fetch_pl, get, search_key
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
 # ESPN VAR labels: 2022+ say whether the on-field call was cancelled or confirmed; older labels name the
@@ -58,8 +57,7 @@ def fetch_espn(url, raw_file):
     if os.path.exists(raw_file):
         with open(raw_file, encoding="utf-8") as f:
             return json.load(f)
-    r = requests.get(url, timeout=30)
-    r.raise_for_status()
+    r = get(url)
     os.makedirs(os.path.dirname(raw_file), exist_ok=True)
     with open(raw_file, "w", encoding="utf-8") as f:
         f.write(r.text)
