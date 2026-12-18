@@ -56,6 +56,7 @@ Raw responses are saved in `data/raw/epl/<season>/` (gitignored). After a parser
 - Offside `participants` name the wrong player (often the passer). Use the text. 2023-24 also has "X tries a through ball, but Y is caught offside" (445 lines).
 - Up to 2016-17 the PL site calls assistants `Lineman#1` / `Lineman#2`. They map to Assistant Referee 1/2; `role_raw` keeps the original label.
 - A few 2015-16 matches have no ESPN play-by-play (no commentary, or only a journalist's live blog). They get no itemized decisions; player fouls come from ESPN's player stat with `appearances.fouls_source = 'espn_stat'`, and the website notes it (by decision). The check shows these as WARN.
+- The PL site rarely gives a placeholder position ("Starter", or "Substitute" as a bench player's position). It's stored as unknown; the player keeps his position from other matches.
 - The PL site occasionally gives no formation (seen once, 2015-16). Starters are then the players whose position isn't "Substitute".
 - ESPN's kickoff time can be wrong (17 late-season 2015-16 matches, placeholders like 14:00). If no event has the same kickoff, the same date + score is accepted only when both ESPN teams are already linked to ours.
 - The PL site can list a role twice when an injured official is replaced by the fourth official (West Ham v Arsenal, Jan 2019). The person who isn't also listed in another role is kept, i.e. the one originally appointed (by decision).

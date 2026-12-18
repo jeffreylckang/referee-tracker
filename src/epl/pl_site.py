@@ -36,6 +36,7 @@ ROLES = {
     "Assistant VAR Official": "Assistant VAR",
 }
 STATUS = {"FullTime": "finished", "PreMatch": "scheduled"}
+POSITIONS = {"Goalkeeper", "Defender", "Midfielder", "Forward"}
 
 
 def search_key(name):
@@ -178,6 +179,7 @@ def load_match(cur, season, m, raw_dir):
             started = pid in starters
             full = p.get("knownName") or f"{p['firstName']} {p['lastName']}".strip()
             pos = p.get("subPosition") if p["position"] == "Substitute" else p["position"]
+            pos = pos if pos in POSITIONS else None  # rare placeholders ("Starter", "Substitute") = unknown
             players.append((pid, p.get("firstName") or None, p.get("lastName") or None, full, search_key(full), pos))
             if started:
                 minutes = off.get(pid, match_end)
