@@ -23,8 +23,13 @@ LOGO   [EPL] NBA NFL            About  Methodology  Contact
 - **Second bar under it:** the league's four sections. Clicking a league opens Matchday.
 - **Home page:** sits above all leagues.
 - **Donate:** a button or banner at the bottom of every page (Buy Me a Coffee).
-- **Referees section:** has the referee list and search. Comparing referees side by side is possible but not the main focus.
+- **Referees section:** has the referee search and a sortable table (see below).
 - **Referee, team and player pages:** one shared layout per type, filled with data.
+- **Page titles:**
+  - Matchday: "EPL Matchday Foul Statistics"
+  - Referees: "EPL Referee Statistics"
+  - Teams: "EPL Team Foul Statistics"
+  - Players: "EPL Player Foul Statistics"
 - **No match pages.**
 
 ## Home page
@@ -52,6 +57,39 @@ Not included: upcoming referee appointments, stat of the week.
 - Unplayed: kickoff time and referee, no stats
 - No status marker such as "FT"
 
+## Referees page (the section's landing page)
+
+Top to bottom:
+1. Title
+2. Short instructions: "Search by referee, season, or both. Click a column to sort the table."
+3. Search box, which opens that referee's page
+4. Table of all referees
+
+- Sorting the table is how visitors compare referees, without leaving the page. No side-by-side compare tool for now.
+- Clicking a name in the table also opens that referee's page.
+- **The table lists everyone who refereed in the selected seasons,** with their numbers from those seasons only. Search finds everyone.
+- **Season filter:** the same from–to range as the other pages.
+- **"This season" and "All seasons" are preset buttons for the season filter:** the first sets it to this season, the second sets it to every season since 2014-15. They save picking the seasons by hand. **The page opens on All seasons.**
+- **Controls are split:** the season controls (This season, All seasons, from–to) sit beside the search box; the averages/totals/median switch sits right above the table.
+- **Search and seasons work alone or together:**
+  - Referee only: opens that referee's page with all seasons.
+  - Referee + seasons: opens that referee's page with those seasons already selected.
+  - Seasons only: stays on this page and filters the table.
+- **Search button:** the name and seasons can be filled in any order; nothing happens until Search is clicked. This includes the two preset buttons, which only set the seasons. The button is a magnifying glass icon at the end of the row, after the seasons.
+- **Name suggestions** appear while typing. Clicking one only fills in the box; the magnifying glass still does the search.
+- **No match:** a short message under the search box, and the visitor stays on the page: "No referee found. Check the spelling, or pick one from the table below."
+- **Selected seasons carry over** to the referee's page, whether the visitor searches for the referee or clicks their name in the table.
+- **Default sort:** most matches first.
+- **Same 5-match rule as the other tables:** referees with fewer than 5 matches are faded and stay below the others when sorting.
+- **Line under the table** (approved wording): "Faded rows have fewer than 5 matches, so their averages are less reliable."
+- **Columns, in order:** Referee, Matches, Fouls, Yellows, Reds, Penalties, VAR (on-field), VAR (official).
+- **Two VAR columns, one per role, each sortable:** calls changed in matches they refereed on the field, and calls changed in matches they worked as the VAR official.
+- **VAR (official) shows its own match count** in small, light text next to the number, e.g. `0.31 (122)`, because the Matches column only counts on-field matches.
+- **Footnote under the table** (approved wording):
+  > **VAR (on-field):** decisions changed after a VAR review in matches this person refereed.
+  > **VAR (official):** decisions changed in matches where this person was the video assistant referee.
+  > Both cover matches since 2019-20, when VAR began, and include goals ruled out for offside.
+
 ## Referee, team and player pages
 
 | Page | Sections |
@@ -61,6 +99,11 @@ Not included: upcoming referee appointments, stat of the week.
 | Player | By referee, season stats, foul types, opponents |
 
 All seasons by default, with a from–to season range to narrow it.
+
+- By-team, by-player and by-referee tables include a **Matches** column, so visitors can see the sample size. No list of individual matches.
+- The same pairing shows the same numbers on both pages (Oliver's Arsenal row = Arsenal's Oliver row).
+- **Numbers:** tables open on per-match averages, with a switch for totals and median. Standard deviation (SD) sits next to the average in smaller, lighter text: `22.0 ±5.7`. The median view shows real medians everywhere, including the zeros for red cards and penalties.
+- **Small samples:** rows with fewer than 5 matches are faded and stay below the others when sorting.
 
 ## Theme
 
@@ -84,13 +127,68 @@ All seasons by default, with a from–to season range to narrow it.
 - Foul totals: the Premier League site is official, and ESPN's itemized count can be off by 1
 - Matches with no ESPN play-by-play use ESPN's player foul stat
 
-## Still open
+## Still to discuss
 
-- Site name, logo and description wording
-- Footer contents; what goes on About, Methodology and Contact
-- Layouts of the Referees, Teams and Players sections and of each referee, team and player page
-- Leaderboard measure for "strictest" and "most lenient"
-- Actual icons, exact font sizes, spacing values and corner radius
-- Mobile details
-- Hosting, to be picked after the pages are designed
-- Data gap: referees aren't stored for unplayed matches. Check whether the Premier League site publishes them before kickoff.
+Nothing here is decided. Work through it one item at a time.
+
+**Tables (all pages)**
+- [ ] Whether the "Faded rows…" line also goes under the other tables
+- [ ] Columns in the other tables (by team, by player, by referee, season stats), and their order
+- [ ] What SD shows for rows with only 1 match (it can't be calculated)
+- [ ] What "fouls for and against" a team or player means, and how it's labeled
+- [ ] Default sort for the other tables; how the sorted column is shown
+- [ ] How many rows show at once (all, pages, or "show more")
+- [ ] Row look: lines, alternating shades, hover, row height
+- [ ] Whether to show a league average to compare against
+
+**Referees page**
+- [ ] VAR columns: final column names
+- [ ] Whether to add more statistics to the table (also for the Matchday boxes)
+
+**One referee's page**
+- [ ] What's at the top (name, matches, seasons active, headline numbers)
+- [ ] Order of the sections, and whether they're stacked or in tabs
+- [ ] Tables only, or charts too
+- [ ] Where the season range filter sits
+
+**Teams page and one team's page**
+- [ ] Teams landing page: table, cards, or list; current clubs only or all since 2014-15
+- [ ] Top of a team's page, section order
+
+**Players page and one player's page**
+- [ ] Players landing page: search only, or a table too
+- [ ] Top of a player's page, section order
+- [ ] How foul types and opponents are shown
+
+**Home page**
+- [ ] Site name, logo, description wording
+- [ ] League card contents; what a "coming soon" card does when clicked
+- [ ] Leaderboard: what "strictest" and "most lenient" are measured by
+- [ ] Search box wording and behavior
+
+**Matchday page**
+- [ ] Real boxes in the theme: confirm solid icons, choose each icon, red card shade
+- [ ] Boxes per row; box hover
+- [ ] What shows when a matchday has postponed games
+- [ ] What shows for the referee when none is announced
+
+**Banner, footer and other pages**
+- [ ] Banner: color, logo position, selected-tab look, whether it stays visible when scrolling
+- [ ] How NBA and NFL tabs look before they exist
+- [ ] Footer contents; look and wording of the Donate button or banner
+- [ ] About and Methodology contents
+- [ ] Contact: email link or form
+- [ ] Where the data notes appear: beside the numbers, on Methodology, or both
+- [ ] "Page not found" page
+
+**Theme details**
+- [ ] Exact font sizes, spacing values, corner radius, outline color
+- [ ] Body text color, link look, button look, hover and keyboard-focus look
+
+**Mobile**
+- [ ] Banner and tabs on a small screen
+- [ ] How wide tables work on a phone
+
+**Data and hosting**
+- [ ] Referees aren't stored for unplayed matches. Check whether the Premier League site publishes them before kickoff.
+- [ ] Hosting, once the pages are designed
