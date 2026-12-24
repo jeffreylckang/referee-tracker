@@ -20,9 +20,11 @@ LOGO   [EPL] NBA NFL            About  Methodology  Contact
 ```
 
 - **Top banner on every page:** league tabs, with About, Methodology and Contact on the right.
+- **Banner color:** navy with white text. The second bar stays light.
+- **Selected tab:** bold with an underline, white on the navy banner and red on the light bar.
 - **Second bar under it:** the league's four sections. Clicking a league opens Matchday.
 - **Home page:** sits above all leagues.
-- **Donate:** a button or banner at the bottom of every page (Buy Me a Coffee).
+- **Donate:** a short line with a button under it, at the bottom of every page (Buy Me a Coffee). The button is white with a `#B8A985` outline and navy text; the whole button is clickable and reacts on hover, with no text underline. The line is Barlow light in soft grey-blue `#4F6080`: "This site is free to use. If you enjoy it, you can help keep it running."
 - **Referees section:** has the referee search and a sortable table (see below).
 - **Referee, team and player pages:** one shared layout per type, filled with data.
 - **Page titles:**
@@ -44,7 +46,10 @@ Not included: upcoming referee appointments, stat of the week.
 
 ## Matchday page
 
+- **Role:** a summary hub for who is playing and who is refereeing. The deeper stats, such as how a referee calls one team, live on the Referees and Teams pages.
 - Shows the current matchday. Heading is centered with arrows on either side: `‹ Matchday 17 · 19–21 Dec 2026 ›`
+- **Reads top to bottom:** big title first (Oswald, 46px; 32px on phones), then the matchday line (Barlow, 20px), the icon key, the boxes
+- **Arrows:** chevron icons inside light circles, not text
 - Boxes in kickoff order, 5 per row on a laptop (flexible, to revisit in the real theme), stacked vertically on mobile
 - Icon key in one row above the grid
 - No live data. The site updates once a day.
@@ -52,6 +57,13 @@ Not included: upcoming referee appointments, stat of the week.
 **Match box**
 - Short team names, stacked rows (home on top), score on the right, no crests
 - Stats per team, as icons: fouls, yellows, reds, penalties, VAR (for and against)
+- **Font:** Barlow (bold, 16px) for team names, so they look different from the page title
+- **Spacing:** smaller boxes after the first draft (14px padding, 13px between the two teams), replacing "roomy"
+- **VAR for/against:** "for" = VAR changed a call in that team's favor, "against" = changed against them. Checks that didn't change the call aren't counted. Shown as `1/0`
+- **Penalties:** awarded to the team / given away by the team, shown as `1/0`, like VAR
+- **Icons, solid pictures:** whistle = fouls, card shapes = yellows and reds, goal with a ball = penalties, screen = VAR
+- **Outline:** thin soft tan (`#CFC8B8`), with a lighter tan line (`#DDD6C6`) above the referee
+- Zeros look the same as other numbers, not faded
 - Bottom line: `Ref: Michael Oliver`
 - Summary only. The referee and team names link to their pages.
 - Unplayed: kickoff time and referee, no stats
@@ -82,10 +94,18 @@ Top to bottom:
 - **Default sort:** most matches first.
 - **Same 5-match rule as the other tables:** referees with fewer than 5 matches are faded and stay below the others when sorting.
 - **Line under the table** (approved wording): "Faded rows have fewer than 5 matches, so their averages are less reliable."
-- **Columns, in order:** Referee, Matches, Fouls, Yellows, Reds, Penalties, VAR (on-field), VAR (official).
+- **Columns, in order (12):** Referee, Matches, Fouls, Yellows, Fouls per yellow, Yellows vs average, xY, Reds, Reds vs average, Penalties, VAR (on-field), VAR (official).
+- **Fouls per yellow** is also a column: fouls called for each yellow card shown. Lower means they reach for a card sooner.
+- **xY covers all yellows** and shows as a plain number, so it compares directly with the Yellows column (Oliver: 3.39 yellows, 3.65 xY). It adds two parts: the nine-factor chance for each foul, plus the league average of other yellows per match that season (dissent, time-wasting and so on).
+- **A second yellow counts as both a yellow and a red,** everywhere on the site and in xY.
+- **Home/away is a filter,** so every stat can be split by calls against the home team and calls against the away team. It appears on both the main referee table and each referee's page.
 - **Two VAR columns, one per role, each sortable:** calls changed in matches they refereed on the field, and calls changed in matches they worked as the VAR official.
 - **VAR (official) shows its own match count** in small, light text next to the number, e.g. `0.31 (122)`, because the Matches column only counts on-field matches.
 - **Footnote under the table** (approved wording):
+  > **Fouls per yellow:** fouls called for each yellow card shown. Lower means quicker to book.
+  > **Yellows vs average, Reds vs average:** compared with the league average in the same seasons. +10% means 10% more cards than average.
+  > **xY (expected yellows):** how many yellows an average referee would show in the same matches. More yellows than xY means stricter than expected.
+  > A second yellow counts as both a yellow and a red.
   > **VAR (on-field):** decisions changed after a VAR review in matches this person refereed.
   > **VAR (official):** decisions changed in matches where this person was the video assistant referee.
   > Both cover matches since 2019-20, when VAR began, and include goals ruled out for offside.
@@ -112,14 +132,14 @@ All seasons by default, with a from–to season range to narrow it.
 | Primary colors | Navy `#1A3A6B`, red `#B3261E` (accent anywhere) |
 | Secondary color | Green `#23955A` |
 | Background | Cooler cream `#F1ECE0`, cards `#F9F7F1` |
-| Red cards | A different, brighter red (shade to be picked) |
+| Red cards | Bright red `#E5252A` |
 | Fonts | Oswald for headings, Barlow for text |
 | Heading case | Normal case |
 | Corners | Rounded |
 | Box edges | Thin outline |
 | Spacing | Balanced |
 | Mode | Light only |
-| Icons | Solid shapes (trying it; confirm in a real match box) |
+| Icons | Solid shapes (pictures, see the match box) |
 
 ## Data notes the site must show
 
@@ -143,7 +163,22 @@ Nothing here is decided. Work through it one item at a time.
 
 **Referees page**
 - [ ] VAR columns: final column names
-- [ ] Whether to add more statistics to the table (also for the Matchday boxes)
+- [ ] Home/away filter: where it sits; its labels; how it treats the VAR columns
+- [ ] More statistics for the Referees and Teams pages (the user wants more; this is a stats site)
+  - Chosen: penalties for and against (also split home/away), win % with that referee
+  - Dropped: matches with 5+ yellows (5 is arbitrary). Wanted instead: a fair measure of how card-happy a referee is
+  - Chosen: penalty balance = penalties for minus against (not a ratio, which breaks at 0)
+  - Chosen: yellow card rating and red card rating, compared with the league average from the same seasons
+  - Suggested, not confirmed: second-yellow rate (second yellows per 100 fouls by players already on a yellow)
+  - Chosen: penalties by time band for each referee, in three bands (first half, 46–80, 81+). Shows the difference from the league average in each band, not the raw counts
+  - Chosen: "Goal difference with referee" = a team's average goal difference with this referee, next to their average with all other referees. No opponent or home adjustment; the home/away filter covers home advantage. Short note that top referees often get the bigger matches (wording to approve)
+  - Chosen: expected yellows (xY) = the chance of a yellow for each foul, added up, plus the league average of other yellows. Calculated with a logistic regression. Factors are listed on Methodology
+    - **Nine factors:** time (5-minute bands), location (pitch zone), already on a yellow, fouling player's history, fouled player's history, fouling player's position, fouled player's position, score, season
+    - **History** = how often that player's fouls (or fouls on them) got a yellow in other seasons. Needs 50+ fouls, otherwise the league average is used
+    - **Left out on purpose:** the referee (that's who we measure) and home/away (it would hide home bias)
+    - **Tested and dropped (little or no gain):** fouls so far, times fouled, team's booking rate, evening, midweek, late season, Big Six match, rivalry, just conceded, starter or substitute
+    - **Not usable:** ESPN's exact foul coordinates look unreliable before 2026-27. How bad the tackle was isn't in our data
+    - **Needs:** goal times in the database (for score), and yellows matched to their foul (about 94% match by player and time)
 
 **One referee's page**
 - [ ] What's at the top (name, matches, seasons active, headline numbers)
@@ -167,15 +202,17 @@ Nothing here is decided. Work through it one item at a time.
 - [ ] Search box wording and behavior
 
 **Matchday page**
-- [ ] Real boxes in the theme: confirm solid icons, choose each icon, red card shade
+- [ ] HTML draft: `docs/drafts/matchday.html` (real Matchday 16 numbers). Review and iterate
+- [ ] Icon key: confirm wording and size
+- [ ] Yellow card shade (`#F2B705` used in drawings, not confirmed)
 - [ ] Boxes per row; box hover
 - [ ] What shows when a matchday has postponed games
 - [ ] What shows for the referee when none is announced
 
 **Banner, footer and other pages**
-- [ ] Banner: color, logo position, selected-tab look, whether it stays visible when scrolling
+- [ ] Banner: logo position, whether it stays visible when scrolling
 - [ ] How NBA and NFL tabs look before they exist
-- [ ] Footer contents; look and wording of the Donate button or banner
+- [ ] Footer contents besides the Donate line and button
 - [ ] About and Methodology contents
 - [ ] Contact: email link or form
 - [ ] Where the data notes appear: beside the numbers, on Methodology, or both
