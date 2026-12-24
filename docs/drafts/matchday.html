@@ -6,7 +6,7 @@
 <title>EPL Matchday Foul Statistics (draft)</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#1A3A6B;--red:#B3261E;--green:#23955A;--page:#F1ECE0;--card:#F9F7F1;--edge:#CFC8B8;--line:#DDD6C6;--yellow-card:#F2B705;--red-card:#E5252A}
+:root{--navy:#1A3A6B;--red:#B3261E;--green:#23955A;--page:#F1ECE0;--card:#F9F7F1;--edge:#CFC8B8;--line:#DDD6C6;--yellow-card:#FFD60A;--red-card:#E5252A}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--navy);font:16px/1.5 Barlow,sans-serif}
 a{color:inherit;text-decoration:none}
@@ -31,7 +31,7 @@ h2{font:500 20px/1.3 Barlow,sans-serif;margin:0;text-align:center}
 .key svg{width:15px;height:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:1120px;margin:0 auto}
 .box{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:14px}
-.team{display:flex;justify-content:space-between;font:600 16px/1.3 Barlow,sans-serif}
+.team{display:flex;justify-content:space-between;font:600 16px/1.3 Barlow,sans-serif;color:#444}
 .stats{display:flex;justify-content:space-between;font-size:13px;line-height:1.3;margin:5px 0 13px}
 .stats svg{width:12px;height:12px}
 .ref{border-top:1px solid var(--line);padding-top:10px;font-size:13px;line-height:1.3}
@@ -45,7 +45,7 @@ footer p{margin:0 0 14px;font-weight:300;color:#4F6080}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="foul" viewBox="0 0 16 16"><circle cx="5.8" cy="9.3" r="4.8" fill="#1A3A6B"/><rect x="5.8" y="4.5" width="9.7" height="3.6" rx=".6" fill="#1A3A6B"/><circle cx="5.8" cy="9.3" r="1.7" fill="#F9F7F1"/></symbol>
-<symbol id="yellow" viewBox="0 0 16 16"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5" fill="#F2B705"/></symbol>
+<symbol id="yellow" viewBox="0 0 16 16"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5" fill="#FFD60A"/></symbol>
 <symbol id="red" viewBox="0 0 16 16"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5" fill="#E5252A"/></symbol>
 <symbol id="pen" viewBox="0 0 16 16"><path d="M.8 14V2.5h14.4V14h-2.2V4.7H3V14z" fill="#23955A"/><circle cx="8" cy="11.3" r="2.7" fill="#23955A"/></symbol>
 <symbol id="var" viewBox="0 0 16 16"><rect x=".8" y="2" width="14.4" height="9.5" rx="1.5" fill="#1A3A6B"/><rect x="4.5" y="12.7" width="7" height="1.8" rx=".6" fill="#1A3A6B"/></symbol>
@@ -74,7 +74,7 @@ const M=[
 ["Sunderland",2,[14,2,0,"0/0","0/1"],"Crystal Palace",2,[14,2,0,"0/0","1/0"],"Andy Madley"],
 ["Arsenal",3,[9,2,0,"0/1","0/0"],"Man Utd",2,[12,4,0,"1/0","0/0"],"Jarred Gillett"],
 ["Chelsea",0,[12,2,0,"0/0","0/3"],"Aston Villa",2,[24,5,1,"0/0","3/0"],"John Brooks"]];
-const K=[["foul","Fouls"],["yellow","Yellow cards"],["red","Red cards"],["pen","Penalties, awarded/given away"],["var","VAR decisions, for/against"]];
+const K=[["foul","Fouls"],["yellow","Yellow cards"],["red","Red cards"],["pen","Penalties won/given away"],["var","VAR decisions, for/against"]];
 const icon=(id,label)=>`<svg role="img" aria-label="${label}"><use href="#${id}"/></svg>`;
 const row=(t,g,s)=>`<div class="team"><a href="#">${t}</a><span>${g}</span></div><div class="stats">${s.map((v,i)=>`<span title="${K[i][1]}">${icon(...K[i])}${v}</span>`).join("")}</div>`;
 document.getElementById("key").innerHTML=K.map(k=>`<span>${icon(k[0],"")}${k[1]}</span>`).join("");

@@ -51,13 +51,13 @@ Not included: upcoming referee appointments, stat of the week.
 - **Reads top to bottom:** big title first (Oswald, 46px; 32px on phones), then the matchday line (Barlow, 20px), the icon key, the boxes
 - **Arrows:** chevron icons inside light circles, not text
 - Boxes in kickoff order, 5 per row on a laptop (flexible, to revisit in the real theme), stacked vertically on mobile
-- Icon key in one row above the grid
+- Icon key in one row above the grid, 14px: Fouls, Yellow cards, Red cards, "Penalties won/given away", "VAR decisions, for/against"
 - No live data. The site updates once a day.
 
 **Match box**
 - Short team names, stacked rows (home on top), score on the right, no crests
 - Stats per team, as icons: fouls, yellows, reds, penalties, VAR (for and against)
-- **Font:** Barlow (bold, 16px) for team names, so they look different from the page title
+- **Team names and scores:** Barlow, bold, 16px, dark gray `#444444`, so they look different from the navy page title. Stats and referee stay navy
 - **Spacing:** smaller boxes after the first draft (14px padding, 13px between the two teams), replacing "roomy"
 - **VAR for/against:** "for" = VAR changed a call in that team's favor, "against" = changed against them. Checks that didn't change the call aren't counted. Shown as `1/0`
 - **Penalties:** awarded to the team / given away by the team, shown as `1/0`, like VAR
@@ -68,6 +68,7 @@ Not included: upcoming referee appointments, stat of the week.
 - Summary only. The referee and team names link to their pages.
 - Unplayed: kickoff time and referee, no stats
 - No status marker such as "FT"
+- **Postponed:** stays in its original matchday, with a small tan label "Postponed" (`#E4D9C0`, navy text) above the team names. The bottom line reads "New date to come", then "Now Tue 2 Feb" once a date is set. No stats until it's played
 
 ## Referees page (the section's landing page)
 
@@ -132,6 +133,7 @@ All seasons by default, with a from–to season range to narrow it.
 | Primary colors | Navy `#1A3A6B`, red `#B3261E` (accent anywhere) |
 | Secondary color | Green `#23955A` |
 | Background | Cooler cream `#F1ECE0`, cards `#F9F7F1` |
+| Yellow cards | Bright yellow `#FFD60A` |
 | Red cards | Bright red `#E5252A` |
 | Fonts | Oswald for headings, Barlow for text |
 | Heading case | Normal case |
@@ -203,10 +205,7 @@ Nothing here is decided. Work through it one item at a time.
 
 **Matchday page**
 - [ ] HTML draft: `docs/drafts/matchday.html` (real Matchday 16 numbers). Review and iterate
-- [ ] Icon key: confirm wording and size
-- [ ] Yellow card shade (`#F2B705` used in drawings, not confirmed)
 - [ ] Boxes per row; box hover
-- [ ] What shows when a matchday has postponed games
 - [ ] What shows for the referee when none is announced
 
 **Banner, footer and other pages**
