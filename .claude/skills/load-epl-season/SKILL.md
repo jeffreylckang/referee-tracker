@@ -81,6 +81,7 @@ python3 src/epl/check_season.py --season <current season>
 - Re-runs clear a match's open ESPN review items first, so `needs_review` reflects the latest run only.
 - Text-only lines (no `play`): handball penalties ("Penalty conceded… hand ball"), dives ("deems it simulation"), and some "Foul by" + "wins a free kick" pairs.
 - The PL site's `fkFoulLost` counts handballs as fouls. ESPN's per-player `foulsCommitted` does not.
+- "Penalty conceded by" lines can be tied to a save or blocked-pass play instead of a foul (mostly handballs). One penalty can also be split into "Penalty <team>" and "Penalty conceded by" plays, in either order; they're merged.
 - "VAR Decision: No Goal" names no team in the text, but ESPN's play tag is the scoring team (matched the scorer in all 307 checkable cases). Stored as `var_team_id`. A few old "Goal" confirmations have no tag.
 - Name variants: "Savinho" vs "Sávio", "Marcus Harness" vs "Marcus Myers-Harness", "Bournemouth" vs "AFC Bournemouth", "&" vs "and".
 - The PL site has about 54 cards per season with no player (likely staff). Ignored by decision.

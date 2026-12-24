@@ -262,7 +262,7 @@ def build_incidents(m, commentary):
         elif kind and kind.startswith("Penalty"):
             raise ValueError(f"unknown penalty play type {kind!r}")
 
-        elif not p and text.startswith("Penalty conceded"):  # text-only (handball penalties)
+        elif "Penalty conceded by" in text:  # text-only, or tied to a play like a save (mostly handballs)
             name, team_name = name_team(text, r"Penalty conceded by (.+?) \((.+?)\)")
             t = m.team(team_name)
             pid, minute = m.player(name, t), parse_time(g["time"])[0]
@@ -294,6 +294,16 @@ def build_incidents(m, commentary):
             add("dive", g, offender_player_id=m.player(name, t), offender_team_id=t)
 
         pending_foul = None  # a text-only "wins a free kick" only pairs with the line right before it
+
+    # ESPN sometimes splits one penalty into "Penalty <team>" and "Penalty conceded by" plays: keep one, with both texts.
+    for r in [r for r in out if r["type"] == "penalty" and "Penalty conceded" not in r["raw_text"]]:
+        twin = next((x for x in out if x["type"] == "penalty" and "Penalty conceded" in x["raw_text"]
+                     and x["fouled_team_id"] == r["fouled_team_id"]
+                     and x["period"] == r["period"] and abs(x["minute"] - r["minute"]) <= 1), None)
+        if twin:
+            r.update(offender_player_id=twin["offender_player_id"], offender_team_id=twin["offender_team_id"],
+                     raw_text=r["raw_text"] + " | " + twin["raw_text"])
+            out[:] = [x for x in out if x is not twin]
 
     # Penalty outcomes go on the latest earlier penalty awarded to that team.
     for minute, team, result in outcomes:
