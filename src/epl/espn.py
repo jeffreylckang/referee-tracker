@@ -50,7 +50,7 @@ PLAYER_FOULS = ("foul", "penalty", "dangerous_play")
 FOUL_LIKE = ("foul", "penalty", "dangerous_play", "handball")  # the PL site's fkFoulLost counts handballs too
 INC_COLS = ["match_id", "period", "minute", "added_minute", "type", "offender_player_id", "offender_team_id",
             "fouled_player_id", "fouled_team_id", "pitch_zone", "card_type", "card_reason", "cause",
-            "penalty_outcome", "var_outcome", "raw_text"]
+            "penalty_outcome", "var_outcome", "var_team_id", "raw_text"]
 
 
 def fetch_espn(url, raw_file):
@@ -252,7 +252,8 @@ def build_incidents(m, commentary):
         elif is_var(kind) or (not p and text.startswith("VAR Decision")):  # a few decisions come without a play
             name, team_name = name_team(text, r"VAR Decision: (?:Card upgraded|No card change|No Red Card|Red Card) (.+?) \((.+?)\)")
             t = m.team(team_name)
-            add("var_decision", g, var_outcome=var_outcome(text, kind), var_team=team,
+            # var_team_id: whose goal, penalty or card was reviewed. ESPN tags the scorer's team on overturned goals.
+            add("var_decision", g, var_outcome=var_outcome(text, kind), var_team_id=team or t,
                 offender_player_id=m.player(name, t), offender_team_id=t)
 
         elif kind in PEN_OUTCOME:
@@ -394,7 +395,7 @@ def load_match(cur, row, ev, espn_teams, raw_espn, raw_pl):
         r["incident_id"] = iid
     for r in incidents:  # VAR "Penalty <team>" -> the penalty it produced
         if r["type"] == "var_decision" and r["var_outcome"] in ("penalty_awarded", "penalty_confirmed"):
-            pens = [x for x in incidents if x["type"] == "penalty" and x.get("fouled_team_id") == r.get("var_team")
+            pens = [x for x in incidents if x["type"] == "penalty" and x.get("fouled_team_id") == r.get("var_team_id")
                     and abs(x["minute"] - r["minute"]) <= 5]
             if pens:
                 cur.execute("UPDATE epl.incidents SET related_incident_id = %s WHERE incident_id = %s",

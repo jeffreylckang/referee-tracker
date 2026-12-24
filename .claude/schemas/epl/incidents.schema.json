@@ -141,6 +141,13 @@
       ],
       "description": "VAR decisions only, as parsed, e.g. 'penalty_awarded', 'goal_overturned', 'goal_confirmed'. Not an enum until more variants are sampled."
     },
+    "var_team_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "→ teams. VAR decisions only: the team whose goal, penalty or card was reviewed (the scoring team for an overturned goal)."
+    },
     "related_incident_id": {
       "type": [
         "integer",
