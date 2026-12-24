@@ -271,6 +271,10 @@ def main():
     if args.recent:  # fixture lists change during a season (results, rescheduled kickoffs)
         forget(*(os.path.join(raw_dir, f"matchweek_{mw:02d}.json") for mw in range(1, 39)))
     matches = season_matches(season, raw_dir)
+    for m in matches:
+        if m["period"] not in STATUS:  # being played, postponed...: a later run picks it up
+            print(f"SKIPPED {m['matchId']} {m['homeTeam']['name']} v {m['awayTeam']['name']}: status {m['period']!r}")
+    matches = [m for m in matches if m["period"] in STATUS]
     matches.sort(key=lambda m: (m["kickoff"], m["matchId"]))
 
     if args.recent:
