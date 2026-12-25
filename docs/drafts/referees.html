@@ -31,6 +31,7 @@ footer p{margin:0 0 14px;font-weight:300;color:#4F6080}
 .who{position:relative;flex:0 1 300px}
 input,select,button{font:inherit;color:inherit;background:#fff;border:1px solid var(--edge);border-radius:10px;height:42px;padding:0 14px}
 input{width:100%}
+select{appearance:none;font-variant-numeric:tabular-nums;padding:0 25px 0 14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A3A6B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center/13px}
 button{cursor:pointer}
 button:hover{border-color:var(--navy)}
 :focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -48,6 +49,7 @@ button:hover{border-color:var(--navy)}
 .side button{background:none;border:0;border-radius:99px;height:32px;padding:0 12px;color:#5F6B7D}
 .side button:hover{color:var(--navy)}
 .side [aria-pressed=true]{background:#E4D9C0;color:var(--navy);font-weight:600}
+.side .q{width:18px;height:18px;padding:0;margin:0;border:1px solid var(--edge);border-radius:50%;background:var(--card);color:var(--navy)}
 .view{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:#fff}
 .view button{border:0;border-radius:0;height:34px;font-size:14px;padding:0 12px}
 .view button:focus-visible{outline-offset:-3px}
@@ -59,10 +61,18 @@ td:first-child{font-weight:600;color:#444}
 th,th:first-child{border-bottom:1px solid var(--edge);vertical-align:bottom;padding:0}
 th .h{display:flex;align-items:flex-end;justify-content:flex-end}
 th:first-child .h{justify-content:flex-start}
-th .s{background:none;border:0;border-radius:0;height:auto;padding:12px 10px;font-weight:500;font-size:14px;line-height:1.25;text-align:inherit;white-space:normal}
+th .s{background:none;border:0;border-radius:0;height:auto;padding:12px 10px;font-weight:500;font-size:14px;line-height:1.25;text-align:inherit;white-space:nowrap}
 th:first-child .s{padding-left:16px}
 th .s:not(:last-child){padding-right:4px}
-.nb{white-space:nowrap}
+th:not(:first-child),td:not(:first-child){text-align:center}
+th:not(:first-child) .h{justify-content:center;padding:0 22px}
+th:nth-child(2) .h{padding:0 8px}
+th:last-child .h{padding:0 30px}
+th:not(:first-child) .s{padding:12px 0}
+.w{position:relative;display:inline-flex}
+.w .q{position:absolute;left:calc(100% + 4px);bottom:12px;margin:0}
+.v{position:relative}
+.sd{position:absolute;left:calc(100% + 4px);bottom:0;line-height:1.5}
 .q{flex:none;width:18px;height:18px;padding:0;margin:0 8px 12px 0;border-radius:50%;font-size:12px;font-weight:600;line-height:1;background:var(--page)}
 .tip{position:fixed;z-index:5;max-width:260px;background:var(--navy);color:#fff;font-size:14px;line-height:1.4;border-radius:10px;padding:10px 12px;pointer-events:none}
 th[aria-sort]{box-shadow:inset 0 -3px var(--red)}
@@ -73,6 +83,9 @@ tbody tr:hover td{background:#fff}
 .few td{color:#8A8F98}
 small{font-size:12px;color:#4F6080}
 .few small{color:inherit}
+.more{display:block;margin:8px auto 0;padding:0 16px;font-weight:500;background:none;border:0}
+.more:hover{text-decoration:underline}
+.more[hidden]{display:none}
 .notes{font-size:14px;margin-top:16px;max-width:860px}
 .notes p{margin:0 0 6px}
 @media(max-width:600px){.right{margin-left:0}h1{font-size:32px;margin-top:30px}.who{flex-basis:100%}.tools{justify-content:center}th:first-child .s,td:first-child{padding-left:12px}td:first-child{white-space:normal;min-width:112px}}
@@ -94,11 +107,12 @@ small{font-size:12px;color:#4F6080}
 <button class="go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </form>
 <p class="msg" id="msg" role="status"></p>
-<div class="tools"><div class="side"><span>Show:</span><span id="side" role="group" aria-label="Calls against"></span></div><div class="view" id="view" role="group" aria-label="Numbers"></div></div>
+<div class="tools"><div class="side" id="filter"><span>Show:</span><span id="side" role="group" aria-label="Calls against"></span><button class="q" data-t="Home and Away" aria-label="What do Home and Away mean?" aria-describedby="tip">?</button></div><div class="view" id="view" role="group" aria-label="Numbers"></div></div>
 <div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<button class="more" id="more">Show more <span aria-hidden="true">↓</span></button>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="notes">
-<p>Faded rows have fewer than 5 matches, so their averages are less reliable.</p>
+<p id="fadedNote">Faded rows have fewer than 5 matches, so their averages are less reliable.</p>
 <p>Both VAR columns cover matches since 2019-20, when VAR began, and include goals ruled out for offside.</p>
 </div>
 </main>
@@ -113,6 +127,8 @@ const vs="Compared with the league average in the same seasons. +10% means 10% m
 // "Average number of ... per match" changes with the Average / Total / Median switch
 const num=(a,b="")=>()=>view=="Average"?`Average number of ${a} per match${b}.`:view=="Total"?`Total number of ${a}${b}.`:`Median number of ${a} per match${b}.`;
 const TIP={
+"Home and Away":()=>"Home shows only calls against the home team. Away shows only calls against the away team. For VAR, this means changes that went against that team.",
+"Fouls":()=>num("fouls this referee called")()+(view=="Average"?" The ± number is the standard deviation: how much it changes from match to match. A lower ± means more consistent.":""),
 "Fouls per yellow":()=>"Average number of fouls called for each yellow card shown. A lower number means a higher rate of booking.",
 "Yellow Cards":num("yellow cards this referee showed"),
 "xY":()=>`Expected yellow cards: how many yellow cards this referee was expected to show${view=="Total"?"":" per match"}, based on the fouls in their matches. If their Yellow Cards number is higher than xY, they are stricter than expected. If it is lower, they are more lenient.`,
@@ -121,7 +137,8 @@ const TIP={
 "Penalties":num("penalties this referee gave"),
 "VAR (on-field)":num("decisions VAR changed"," when this person was the referee"),
 "VAR (official)":()=>num("decisions VAR changed"," when this person was the video assistant referee")()+" The number in brackets is the number of matches they served as the VAR off-field referee."};
-let from=0,to=L,view="Average",sort=1,dir=-1,side=0;
+let from=0,to=L,view="Average",sort=1,dir=-1,side=0,all=false;
+const FIRST=20; // rows shown before "Show more"
 const val=(r,k)=>side?r[3+side][k]:k==5?r[3]:r[4][k]===null?null:r[4][k]+r[5][k];
 const seasonAvg=()=>D.s.map((_,s)=>{const r=D.m.filter(x=>x[0]==s);return [1,3].map(k=>r.reduce((a,x)=>a+val(x,k),0)/r.length)});
 const sum=a=>a.reduce((x,y)=>x+y,0);
@@ -132,12 +149,16 @@ function stat(rows,k){
   if(view=="Average")return sum(v)/v.length;
   v.sort((a,b)=>a-b);const h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2;
 }
+function sd(rows,k){ // how much it varies from match to match; needs 2+ matches
+  if(rows.length<2)return null;
+  const v=rows.map(r=>val(r,k)),m=sum(v)/v.length;return Math.sqrt(sum(v.map(x=>(x-m)**2))/(v.length-1));
+}
 function build(){
   const R={},V={},avg=seasonAvg();
   for(const r of D.m){if(r[0]<from||r[0]>to)continue;(R[r[1]]??=[]).push(r);if(r[2]!==null)(V[r[2]]??=[]).push(r)}
   const rate=(rows,k,j)=>{const e=sum(rows.map(r=>avg[r[0]][j]));return 100*(sum(rows.map(r=>val(r,k)))/e-1)};
   return Object.entries(R).map(([i,r])=>{const v=V[i]||[],y=sum(r.map(x=>val(x,1)));
-    return {n:r.length,vn:v.length,c:[D.n[i],r.length,stat(r,0),y?sum(r.map(x=>val(x,0)))/y:null,stat(r,1),stat(r,2),rate(r,1,0),stat(r,3),rate(r,3,1),stat(r,4),stat(r,5),stat(v,5)]}});
+    return {n:r.length,sd:sd(r,0),vn:v.length,c:[D.n[i],r.length,stat(r,0),y?sum(r.map(x=>val(x,0)))/y:null,stat(r,1),stat(r,2),rate(r,1,0),stat(r,3),rate(r,3,1),stat(r,4),stat(r,5),stat(v,5)]}});
 }
 const show=(v,i)=>{
   if(v===null)return "–";
@@ -149,20 +170,26 @@ const show=(v,i)=>{
 function draw(){
   const last=r=>r.c[sort]===null;
   const rows=build().sort((a,b)=>(a.n<5)-(b.n<5)||last(a)-last(b)||dir*(sort?a.c[sort]-b.c[sort]:a.c[0].localeCompare(b.c[0]))||b.n-a.n||a.c[0].localeCompare(b.c[0]));
-  $("head").innerHTML=COL.map((c,i)=>`<th scope="col"${i==sort?` aria-sort="${dir<0?"descending":"ascending"}"`:""}><div class="h"><button class="s" data-i="${i}">${c[0].replace(/\(.*\)/,"<span class=\"nb\">$&</span>")}${i==sort?(dir<0?"\u00a0↓":"\u00a0↑"):""}</button>${TIP[c[0]]?`<button class="q" data-t="${c[0]}" aria-label="What is ${c[0]}?" aria-describedby="tip">?</button>`:""}</div></th>`).join("");
-  $("body").innerHTML=rows.map(r=>`<tr${r.n<5?' class="few"':""}>${r.c.map((v,i)=>i?`<td>${show(v,i)}${i==11&&v!==null?` <small>(${r.vn})</small>`:""}</td>`:`<td><a href="#">${v}</a></td>`).join("")}</tr>`).join("");
+  $("head").innerHTML=COL.map((c,i)=>`<th scope="col"${i==sort?` aria-sort="${dir<0?"descending":"ascending"}"`:""}><div class="h"><span class="w"><button class="s" data-i="${i}">${c[0].replace(/ (yellow|Cards|average|\(.*\))$/,"<br>$1")}${i==sort?(dir<0?"\u00a0↓":"\u00a0↑"):""}</button>${TIP[c[0]]?`<button class="q" data-t="${c[0]}" aria-label="What is ${c[0]}?" aria-describedby="tip">?</button>`:""}</span></div></th>`).join("");
+  const shown=all?rows:rows.slice(0,FIRST);
+  $("more").hidden=shown.length==rows.length;$("fadedNote").hidden=!shown.some(r=>r.n<5);
+  $("body").innerHTML=shown.map(r=>`<tr${r.n<5?' class="few"':""}>${r.c.map((v,i)=>i?`<td><span class="v">${show(v,i)}${i==2&&view=="Average"&&r.sd!==null?`<small class="sd">±${r.sd.toFixed(1)}</small>`:""}${i==11&&v!==null?`<small class="sd">(${r.vn})</small>`:""}</span></td>`:`<td><a href="#">${v}</a></td>`).join("")}</tr>`).join("");
   $("side").innerHTML=["All","Home","Away"].map((v,i)=>`<button data-i="${i}" aria-pressed="${i==side}">${v}</button>`).join("");
   $("view").innerHTML=["Average","Total","Median"].map(v=>`<button aria-pressed="${v==view}">${v}</button>`).join("");
 }
 const tip=$("tip"),hide=()=>tip.hidden=true;
-const open=b=>{tip.textContent=TIP[b.dataset.t]();tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth;
+const open=b=>{tip.textContent=TIP[b.dataset.t]();tip.hidden=false;tip.style.left=0;const r=b.getBoundingClientRect(),w=tip.offsetWidth;
   tip.style.left=Math.max(10,Math.min(r.left+r.width/2-w/2,document.documentElement.clientWidth-w-10))+"px";tip.style.top=Math.max(10,r.top-tip.offsetHeight-8)+"px"};
-$("head").onmouseover=e=>e.target.className=="q"?open(e.target):hide();
-$("head").addEventListener("focusin",e=>e.target.className=="q"?open(e.target):hide());
-$("head").onmouseleave=hide;$("head").addEventListener("focusout",hide);
+for(const el of [$("head"),$("filter")]){
+  el.addEventListener("mouseover",e=>e.target.className=="q"?open(e.target):hide());
+  el.addEventListener("focusin",e=>e.target.className=="q"?open(e.target):hide());
+  el.addEventListener("mouseleave",hide);el.addEventListener("focusout",hide);
+}
+$("filter").addEventListener("click",e=>{if(e.target.className=="q")open(e.target)});
 addEventListener("scroll",hide,true);addEventListener("keydown",e=>{if(e.key=="Escape")hide()});
 addEventListener("click",e=>{if(e.target.className!="q")hide()});
 $("head").onclick=e=>{if(e.target.className=="q")return open(e.target);const b=e.target.closest(".s");if(!b)return;const i=+b.dataset.i;dir=i==sort?-dir:i?-1:1;sort=i;draw()};
+$("more").onclick=()=>{all=true;draw();$("body").rows[FIRST].querySelector("a").focus({preventScroll:true})};
 $("view").onclick=e=>{if(e.target.tagName=="BUTTON"){view=e.target.textContent;draw()}};
 $("side").onclick=e=>{if(e.target.tagName=="BUTTON"){side=+e.target.dataset.i;draw()}};
 for(const id of ["from","to"])$(id).innerHTML=D.s.map((s,i)=>`<option value="${i}">${s}</option>`).join("");
@@ -177,7 +204,7 @@ $("form").onsubmit=e=>{e.preventDefault();$("sug").innerHTML="";$("msg").textCon
   let a=+$("from").value,b=+$("to").value;if(a>b)[a,b]=[b,a];set(a,b);
   const t=plain($("q").value);
   if(t){const n=refs.find(n=>plain(n)==t);$("msg").textContent=n?`Draft: this would open ${n}'s page, ${a==b?D.s[a]:D.s[a]+" to "+D.s[b]}.`:"No referee found. Check the spelling, or pick one from the table below.";return}
-  from=a;to=b;draw()};
+  from=a;to=b;all=false;draw()};
 set(0,L);draw();
 </script>
 </body>

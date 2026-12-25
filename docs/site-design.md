@@ -87,6 +87,8 @@ Top to bottom:
 - **Search row, left to right:** search box, from–to seasons, the word "OR", This season, All seasons, magnifying glass.
 - **Right above the table:** the home/away filter on the left and the averages/totals/median switch on the right. They must look clearly different, because they are different kinds of control.
   - **Filter:** "Show:" then plain words (All, Home, Away). The selected word is bold on a soft tan highlight (`#E4D9C0`), the others gray. It changes the table right away
+    - A "?" after "Away": "Home shows only calls against the home team. Away shows only calls against the away team. For VAR, this means changes that went against that team."
+    - All = Home + Away. "vs average" compares with the league average for the same choice
   - **Switch:** joined buttons, the selected one navy
 - **Search and seasons work alone or together:**
   - Referee only: opens that referee's page with all seasons.
@@ -97,6 +99,10 @@ Top to bottom:
 - **No match:** a short message under the search box, and the visitor stays on the page: "No referee found. Check the spelling, or pick one from the table below."
 - **Selected seasons carry over** to the referee's page, whether the visitor searches for the referee or clicks their name in the table.
 - **Default sort:** most matches first.
+- **First 20 referees show,** then "Show more ↓" under the table (plain text with an arrow, no button box) shows the rest. Sorting always uses everyone. A new search goes back to 20. The "Faded rows…" line only appears when a faded row is showing.
+- **Rows:** thin lines between them; a row turns white on hover. No alternating shades.
+- **All number columns are centered** under their headings, with the "?" and any small gray number to the right. Referee names stay on the left.
+- **SD on the Fouls column only,** in small gray text next to the average: `20.4 ±5.0`. Not shown on Total or Median, or for referees with 1 match. The average is centered under the word "Fouls", with the ± to its right.
 - **Same 5-match rule as the other tables:** referees with fewer than 5 matches are faded and stay below the others when sorting.
 - **Line under the table** (approved wording): "Faded rows have fewer than 5 matches, so their averages are less reliable."
 - **Columns, in order (12):** Referee, Matches, Fouls, Fouls per yellow, Yellow Cards, xY, Yellows vs average, Red Cards, Reds vs average, Penalties, VAR (on-field), VAR (official).
@@ -108,6 +114,7 @@ Top to bottom:
 - **VAR (official) shows its own match count** in small, light text next to the number, e.g. `0.31 (122)`, because the Matches column only counts on-field matches.
 - **"?" beside the column names:** hover or tap to see the definition. The definitions are not repeated under the table. "Average" changes to "Total" or "Median" with the switch:
   > **Fouls per yellow:** Average number of fouls called for each yellow card shown. A lower number means a higher rate of booking.
+  > **Fouls:** Average number of fouls this referee called per match. The ± number is the standard deviation: how much it changes from match to match. A lower ± means more consistent.
   > **Yellow Cards:** Average number of yellow cards this referee showed per match.
   > **xY:** Expected yellow cards: how many yellow cards this referee was expected to show per match, based on the fouls in their matches. If their Yellow Cards number is higher than xY, they are stricter than expected. If it is lower, they are more lenient.
   > **Yellows vs average, Reds vs average:** Compared with the league average in the same seasons. +10% means 10% more cards than average.
@@ -172,14 +179,11 @@ Nothing here is decided. Work through it one item at a time.
 
 **Referees page**
 - [ ] HTML draft: `docs/drafts/referees.html` (real numbers since 2014-15). Review and iterate
-- [ ] Placeholders in the draft to decide: selected button look (navy), row look (thin lines, white on hover), sorted column (bold, arrow, red underline), switch on the right, decimals, all referees listed on one page, name column stays put on phones while the rest scrolls sideways
-- [ ] Whether the main table shows SD (left out of the draft; 12 columns are already full)
+- [ ] Placeholders in the draft to decide: selected button look (navy), sorted column (bold, arrow, red underline), switch on the right, decimals, name column stays put on phones while the rest scrolls sideways
 - [ ] Total and Median views: "Fouls per yellow" and the two "vs average" columns stay the same in all three views in the draft
 - [ ] VAR columns: final column names
 - [ ] "?" definitions: confirm the Yellow Cards and xY wording; look of the "?" and its pop-up (draft: small circle, navy pop-up)
 - [ ] Home/away filter: "All" in the draft instead of "Total", because "Total" is already in the averages switch (not confirmed)
-- [ ] Home/away filter: how it treats the VAR columns. Draft: only changes that went against that team (user leans this way). "All" counts every change, whichever team it hurt
-- [ ] Home/away filter: a footnote saying Home means calls against the home team. In the draft, "vs average" compares with the league average for the same side
 - [ ] More statistics for the Referees and Teams pages (the user wants more; this is a stats site)
   - Chosen: penalties for and against (also split home/away), win % with that referee
   - Dropped: matches with 5+ yellows (5 is arbitrary). Wanted instead: a fair measure of how card-happy a referee is
