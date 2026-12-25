@@ -75,7 +75,7 @@ Not included: upcoming referee appointments, stat of the week.
 
 Top to bottom:
 1. Title
-2. Short instructions: "Search by referee, season, or both. Click a column to sort the table."
+2. Short instructions: "Search for a referee, or pick seasons to change the table. Click a column to sort."
 3. Search box, which opens that referee's page
 4. Table of all referees
 
@@ -88,24 +88,27 @@ Top to bottom:
 - **Right above the table:** the home/away filter on the left and the averages/totals/median switch on the right. They must look clearly different, because they are different kinds of control.
   - **Filter:** "Show:" then plain words (All, Home, Away). The selected word is bold on a soft tan highlight (`#E4D9C0`), the others gray. It changes the table right away
     - A "?" after "Away": "Home shows only calls against the home team. Away shows only calls against the away team. For VAR, this means changes that went against that team."
-    - All = Home + Away. "vs average" compares with the league average for the same choice
+    - The word is "All", not "Total", because Total is already in the averages switch
+    - All = Home + Away. The % compares with the league average for the same choice
   - **Switch:** joined buttons, the selected one navy
-- **Search and seasons work alone or together:**
-  - Referee only: opens that referee's page with all seasons.
-  - Referee + seasons: opens that referee's page with those seasons already selected.
+- **Seasons only change the table on this page.** Opening a referee, by search or by clicking a name, always shows every season.
+  - Name only, or name + seasons: opens that referee's page. The seasons are ignored.
   - Seasons only: stays on this page and filters the table.
 - **Search button:** the name and seasons can be filled in any order; nothing happens until Search is clicked. This includes the two preset buttons, which only set the seasons. The button is a magnifying glass icon at the end of the row, after the seasons.
 - **Name suggestions** appear while typing. Clicking one only fills in the box; the magnifying glass still does the search.
 - **No match:** a short message under the search box, and the visitor stays on the page: "No referee found. Check the spelling, or pick one from the table below."
-- **Selected seasons carry over** to the referee's page, whether the visitor searches for the referee or clicks their name in the table.
 - **Default sort:** most matches first.
+- **Sorted column:** the heading is bold with an arrow and a red underline, like the selected tab.
+- **On phones:** the referee's name stays in place while the other columns scroll sideways.
 - **First 20 referees show,** then "Show more ↓" under the table (plain text with an arrow, no button box) shows the rest. Sorting always uses everyone. A new search goes back to 20. The "Faded rows…" line only appears when a faded row is showing.
 - **Rows:** thin lines between them; a row turns white on hover. No alternating shades.
 - **All number columns are centered** under their headings, with the "?" and any small gray number to the right. Referee names stay on the left.
-- **SD on the Fouls column only,** in small gray text next to the average: `20.4 ±5.0`. Not shown on Total or Median, or for referees with 1 match. The average is centered under the word "Fouls", with the ± to its right.
+- **No SD (±) on the Referees table or one referee's page.** It was removed because the % under each number already fills the cell
 - **Same 5-match rule as the other tables:** referees with fewer than 5 matches are faded and stay below the others when sorting.
 - **Line under the table** (approved wording): "Faded rows have fewer than 5 matches, so their averages are less reliable."
-- **Columns, in order (12):** Referee, Matches, Fouls, Fouls per yellow, Yellow Cards, xY, Yellows vs average, Red Cards, Reds vs average, Penalties, VAR (on-field), VAR (official).
+- **Columns, in order (10):** Referee, Matches, Fouls, Fouls per yellow, Yellow Cards, xY, Red Cards, Penalties, VAR (on-field), VAR (official). "Yellows vs average" and "Reds vs average" were removed, because the % under each number now shows it.
+- **% vs league average under the number, colored like one referee's page:** ▲ or ▼, red higher, green lower, gray when not significant. Same t-test, 5% level and 10-match minimum. On Fouls, Yellow Cards, Red Cards, Penalties and both VAR columns; not on Fouls per yellow or xY (draft). It follows the chosen seasons and home/away, and shows in the Average view only
+- **Color key above the table,** same as the summary box: "▲▼ % vs league average", "Significantly different" with a "?"
 - **Fouls per yellow** is also a column: fouls called for each yellow card shown. Lower means they reach for a card sooner.
 - **xY covers all yellows** and shows as a plain number, so it compares directly with the Yellows column (Oliver: 3.39 yellows, 3.65 xY). It adds two parts: the nine-factor chance for each foul, plus the league average of other yellows per match that season (dissent, time-wasting and so on).
 - **A second yellow counts as both a yellow and a red,** everywhere on the site and in xY.
@@ -114,10 +117,9 @@ Top to bottom:
 - **VAR (official) shows its own match count** in small, light text next to the number, e.g. `0.31 (122)`, because the Matches column only counts on-field matches.
 - **"?" beside the column names:** hover or tap to see the definition. The definitions are not repeated under the table. "Average" changes to "Total" or "Median" with the switch:
   > **Fouls per yellow:** Average number of fouls called for each yellow card shown. A lower number means a higher rate of booking.
-  > **Fouls:** Average number of fouls this referee called per match. The ± number is the standard deviation: how much it changes from match to match. A lower ± means more consistent.
+  > **Fouls:** Average number of fouls this referee called per match.
   > **Yellow Cards:** Average number of yellow cards this referee showed per match.
   > **xY:** Expected yellow cards: how many yellow cards this referee was expected to show per match, based on the fouls in their matches. If their Yellow Cards number is higher than xY, they are stricter than expected. If it is lower, they are more lenient.
-  > **Yellows vs average, Reds vs average:** Compared with the league average in the same seasons. +10% means 10% more cards than average.
   > **Red Cards:** Average number of red cards this referee showed per match.
   > **Penalties:** Average number of penalties this referee gave per match.
   > **VAR (on-field):** Average number of decisions VAR changed per match when this person was the referee.
@@ -129,15 +131,15 @@ Top to bottom:
 
 | Page | Sections |
 |---|---|
-| Referee | Season stats, by team, by player |
+| Referee | By team, by player (two tabs) |
 | Team | By referee, season stats, by player |
 | Player | By referee, season stats, foul types, opponents |
 
-All seasons by default, with a from–to season range to narrow it.
+**Referee page: no season filter,** it always covers every season since 2014-15. Team and player pages: a from–to range was planned; check with the user whether it stays.
 
 - By-team, by-player and by-referee tables include a **Matches** column, so visitors can see the sample size. No list of individual matches.
 - The same pairing shows the same numbers on both pages (Oliver's Arsenal row = Arsenal's Oliver row).
-- **Numbers:** tables open on per-match averages, with a switch for totals and median. Standard deviation (SD) sits next to the average in smaller, lighter text: `22.0 ±5.7`. The median view shows real medians everywhere, including the zeros for red cards and penalties.
+- **Numbers:** tables open on per-match averages, with a switch for totals and median. Standard deviation (SD) was planned next to the average, but it's been dropped from the referee pages; check with the user before using it on the team and player pages. The median view shows real medians everywhere, including the zeros for red cards and penalties.
 - **Small samples:** rows with fewer than 5 matches are faded and stay below the others when sorting.
 
 ## Theme
@@ -170,7 +172,6 @@ Nothing here is decided. Work through it one item at a time.
 **Tables (all pages)**
 - [ ] Whether the "Faded rows…" line also goes under the other tables
 - [ ] Columns in the other tables (by team, by player, by referee, season stats), and their order
-- [ ] What SD shows for rows with only 1 match (it can't be calculated)
 - [ ] What "fouls for and against" a team or player means, and how it's labeled
 - [ ] Default sort for the other tables; how the sorted column is shown
 - [ ] How many rows show at once (all, pages, or "show more")
@@ -179,11 +180,10 @@ Nothing here is decided. Work through it one item at a time.
 
 **Referees page**
 - [ ] HTML draft: `docs/drafts/referees.html` (real numbers since 2014-15). Review and iterate
-- [ ] Placeholders in the draft to decide: selected button look (navy), sorted column (bold, arrow, red underline), switch on the right, decimals, name column stays put on phones while the rest scrolls sideways
-- [ ] Total and Median views: "Fouls per yellow" and the two "vs average" columns stay the same in all three views in the draft
+- [ ] Placeholders in the draft to decide: selected button look (navy), decimals
+- [ ] Total and Median views: "Fouls per yellow" stays the same in all three views in the draft
 - [ ] VAR columns: final column names
 - [ ] "?" definitions: confirm the Yellow Cards and xY wording; look of the "?" and its pop-up (draft: small circle, navy pop-up)
-- [ ] Home/away filter: "All" in the draft instead of "Total", because "Total" is already in the averages switch (not confirmed)
 - [ ] More statistics for the Referees and Teams pages (the user wants more; this is a stats site)
   - Chosen: penalties for and against (also split home/away), win % with that referee
   - Dropped: matches with 5+ yellows (5 is arbitrary). Wanted instead: a fair measure of how card-happy a referee is
@@ -201,14 +201,51 @@ Nothing here is decided. Work through it one item at a time.
     - **Needs:** goal times in the database (for score), and yellows matched to their foul (about 94% match by player and time)
 
 **One referee's page**
-- [ ] What's at the top (name, matches, seasons active, headline numbers)
-- [ ] Order of the sections, and whether they're stacked or in tabs
-- [ ] Tables only, or charts too
-- [ ] Where the season range filter sits
+
+Chosen:
+- **Order, top to bottom:** name, facts, overall numbers, tabs, search and table
+- **Facts:** matches as referee, matches as VAR official, career length. No photos and no age
+- **No season filter.** Home/away appears once, right above the table (between the search box and the Average/Total/Median switch), and changes only the table. The summary box always shows all matches
+- **Overall numbers:** this referee compared with other referees. Fouls, yellows, reds, penalties and one more (draft: VAR changes). No fouls per yellow here, to keep it simple
+- **No section titles** ("Referee Stats" and "Team and Player Stats" were both dropped). Above the tabs, one sentence works as the subheading, a bit bigger than the text (20px): "How Michael Oliver calls games for each team. Click a team to see more." It changes with the tab
+- **Summary box:** small (640px in the draft) and centered. No bullet points above it; the explanation is inside the box
+- **Each number in the box says "average per match"** under its name, instead of a bullet point
+- **League average isn't written out in the box.** Green and red shading shows lower or higher than average
+- **Team and player tables show the actual value and the % difference,** shaded green and red. The difference is against the same team or player with every other referee
+- **Two tabs, Teams and Players.** Each is a table to sort and search. No seasons tab: visitors care about teams and players, not season-to-season change
+- **Teams tab:** discipline (fouls, yellows, reds), big decisions (penalties and VAR, for/against), results (win %, goal difference)
+- **Players tab:** discipline (fouls, yellows, reds, fouls per yellow), being fouled (fouls won, penalties won)
+- **Table numbers:** medium weight, 16px, on both the Referees table and one referee's page. Bold was too heavy
+- **Color keys instead of bullet points,** in the same style: at the bottom of the summary box and right above the table. The table key reads "In the team's favor" / "Against the team" ("player" on the Players tab), with a "?" that lists what counts as each
+- **Comparison:** the same team or player with every other referee
+- **Shading rule:** a % is colored only when the difference is statistically significant (5% level), with at least 10 matches on both sides. The rest stay gray. Same rule in the summary box
+  - **Test: a two-sample t-test (Student's).** The user chose it because people know it. For Oliver it colors 12 team numbers
+  - Why not the others: Welch's version of the t-test breaks when a referee's matches are all 0 (it calls 0 red cards in 5 matches significant). A permutation test is more exact for rare events, but few visitors know it. SD between referees ignores the number of matches. MAD is 0 for 156 of the 240 numbers
+  - Why 10 matches: a t-test is unreliable for rare events over few matches (Huddersfield: 3 red cards in 8 matches). Rows with fewer than 5 matches are still faded; rows with 5 to 9 look normal but never get color
+  - With hundreds of numbers, some pass by luck alone (up to about 1 in 20), so color is a hint, not proof of bias. Say so on Methodology
+- **Players tab shows Yellow Cards, not "Matches booked"** (tried and dropped: two percentages were confusing). No % under any value of 0, because "−100%" was misleading
+- **More stats chosen:** matches since last penalty; which players the fouls go to; spread of fouls per match (small chart)
+
+Still to decide:
+- [ ] HTML draft: `docs/drafts/referee.html` (Michael Oliver, real numbers since 2014-15). Review and iterate
+- [ ] Comparison look (draft: click a row, and "With other referees" opens under it; searching down to one name opens it too)
+- [ ] Color key wording, being tried: "Significantly different" in the summary box (the arrow already shows lower or higher; "clearly" was rejected). "?" text: "Color means statistically significant: a gap this big would happen by luck only about 1 time in 20. Gray means it could just be luck."
+- [ ] Exact spot of the table key (draft: between the search row and the table)
+- [ ] % difference look (draft: a gap under the value, then a small light gray tag with ▲ or ▼ instead of + and −; win % in points, goal difference in goals; Average view only).
+- [ ] Player columns: which direction counts as better (draft: fewer fouls and cards, more fouls and penalties won)
+- [ ] Opened team row, being tried in the draft: "With other referees", then matches since last penalty won, the three players in the current squad with the most fouls, and a bar chart of fouls per match (0–6, 7–9, 10–12, 13–15, 16–18, 19+) with this referee and with others. Navy and darker tan `#9C8A62` bars
+  - **Decided: current squad only.** Current = in a matchday squad for the team this season and not at another club since. For teams no longer in the league, the draft uses the squad from their last season and says so, like "(2017-18 squad)" (not confirmed)
+  - Tested and not used: when in the match fouls are called, fouls before the first yellow, share of the match's fouls
+- [ ] Look of the overall row, the tabs, and the group headings over the columns; where the filter sits
+- [ ] "?" wording on this page, and which columns have one
+- [ ] How career length is worded (our data starts in 2014-15, some careers are longer)
+- [ ] A short note that top referees often get the bigger matches, so differences don't prove bias
+- [ ] Two players with the same name (Danilo, Danny Ward, Aaron Ramsey): how to tell them apart
 
 **Teams page and one team's page**
 - [ ] Teams landing page: table, cards, or list; current clubs only or all since 2014-15
 - [ ] Top of a team's page, section order
+- [ ] Penalty drought, counted in matches, not days (user's idea). Spurs: 66 away league matches since their last away penalty, 13 May 2023 (to 21 Dec 2026)
 
 **Players page and one player's page**
 - [ ] Players landing page: search only, or a table too
