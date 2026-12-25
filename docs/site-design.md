@@ -24,7 +24,7 @@ LOGO   [EPL] NBA NFL            About  Methodology  Contact
 - **Selected tab:** bold with an underline, white on the navy banner and red on the light bar.
 - **Second bar under it:** the league's four sections. Clicking a league opens Matchday.
 - **Home page:** sits above all leagues.
-- **Donate:** a short line with a button under it, at the bottom of every page (Buy Me a Coffee). The button is white with a `#B8A985` outline and navy text; the whole button is clickable and reacts on hover, with no text underline. The line is Barlow light in soft grey-blue `#4F6080`: "This site is free to use. If you enjoy it, you can help keep it running."
+- **Donate:** a short line with a button under it, at the bottom of every page (Buy Me a Coffee). The button is white with a `#B8A985` outline and navy text; the whole button is clickable and reacts on hover, with no text underline. The line is Barlow light in soft grey-blue `#4F6080`: "This site is free to use. Please consider supporting to help keep it running!"
 - **Referees section:** has the referee search and a sortable table (see below).
 - **Referee, team and player pages:** one shared layout per type, filled with data.
 - **Page titles:**
@@ -57,6 +57,7 @@ Not included: upcoming referee appointments, stat of the week.
 **Match box**
 - Short team names, stacked rows (home on top), score on the right, no crests
 - Stats per team, as icons: fouls, yellows, reds, penalties, VAR (for and against)
+- **Fouls** include the ones that gave away a penalty, and dangerous play. Handballs are not counted. Same on every page
 - **Team names and scores:** Barlow, bold, 16px, dark gray `#444444`, so they look different from the navy page title. Stats and referee stay navy
 - **Spacing:** smaller boxes after the first draft (14px padding, 13px between the two teams), replacing "roomy"
 - **VAR for/against:** "for" = VAR changed a call in that team's favor, "against" = changed against them. Checks that didn't change the call aren't counted. Shown as `1/0`
@@ -83,7 +84,10 @@ Top to bottom:
 - **The table lists everyone who refereed in the selected seasons,** with their numbers from those seasons only. Search finds everyone.
 - **Season filter:** the same from–to range as the other pages.
 - **"This season" and "All seasons" are preset buttons for the season filter:** the first sets it to this season, the second sets it to every season since 2014-15. They save picking the seasons by hand. **The page opens on All seasons.**
-- **Controls are split:** the season controls (This season, All seasons, from–to) sit beside the search box; the averages/totals/median switch sits right above the table.
+- **Search row, left to right:** search box, from–to seasons, the word "OR", This season, All seasons, magnifying glass.
+- **Right above the table:** the home/away filter on the left and the averages/totals/median switch on the right. They must look clearly different, because they are different kinds of control.
+  - **Filter:** "Show:" then plain words (All, Home, Away). The selected word is bold on a soft tan highlight (`#E4D9C0`), the others gray. It changes the table right away
+  - **Switch:** joined buttons, the selected one navy
 - **Search and seasons work alone or together:**
   - Referee only: opens that referee's page with all seasons.
   - Referee + seasons: opens that referee's page with those seasons already selected.
@@ -95,21 +99,24 @@ Top to bottom:
 - **Default sort:** most matches first.
 - **Same 5-match rule as the other tables:** referees with fewer than 5 matches are faded and stay below the others when sorting.
 - **Line under the table** (approved wording): "Faded rows have fewer than 5 matches, so their averages are less reliable."
-- **Columns, in order (12):** Referee, Matches, Fouls, Yellows, Fouls per yellow, Yellows vs average, xY, Reds, Reds vs average, Penalties, VAR (on-field), VAR (official).
+- **Columns, in order (12):** Referee, Matches, Fouls, Fouls per yellow, Yellow Cards, xY, Yellows vs average, Red Cards, Reds vs average, Penalties, VAR (on-field), VAR (official).
 - **Fouls per yellow** is also a column: fouls called for each yellow card shown. Lower means they reach for a card sooner.
 - **xY covers all yellows** and shows as a plain number, so it compares directly with the Yellows column (Oliver: 3.39 yellows, 3.65 xY). It adds two parts: the nine-factor chance for each foul, plus the league average of other yellows per match that season (dissent, time-wasting and so on).
 - **A second yellow counts as both a yellow and a red,** everywhere on the site and in xY.
 - **Home/away is a filter,** so every stat can be split by calls against the home team and calls against the away team. It appears on both the main referee table and each referee's page.
 - **Two VAR columns, one per role, each sortable:** calls changed in matches they refereed on the field, and calls changed in matches they worked as the VAR official.
 - **VAR (official) shows its own match count** in small, light text next to the number, e.g. `0.31 (122)`, because the Matches column only counts on-field matches.
-- **Footnote under the table** (approved wording):
-  > **Fouls per yellow:** fouls called for each yellow card shown. Lower means quicker to book.
-  > **Yellows vs average, Reds vs average:** compared with the league average in the same seasons. +10% means 10% more cards than average.
-  > **xY (expected yellows):** how many yellows an average referee would show in the same matches. More yellows than xY means stricter than expected.
-  > A second yellow counts as both a yellow and a red.
-  > **VAR (on-field):** decisions changed after a VAR review in matches this person refereed.
-  > **VAR (official):** decisions changed in matches where this person was the video assistant referee.
-  > Both cover matches since 2019-20, when VAR began, and include goals ruled out for offside.
+- **"?" beside the column names:** hover or tap to see the definition. The definitions are not repeated under the table. "Average" changes to "Total" or "Median" with the switch:
+  > **Fouls per yellow:** Average number of fouls called for each yellow card shown. A lower number means a higher rate of booking.
+  > **Yellow Cards:** Average number of yellow cards this referee showed per match.
+  > **xY:** Expected yellow cards: how many yellow cards this referee was expected to show per match, based on the fouls in their matches. If their Yellow Cards number is higher than xY, they are stricter than expected. If it is lower, they are more lenient.
+  > **Yellows vs average, Reds vs average:** Compared with the league average in the same seasons. +10% means 10% more cards than average.
+  > **Red Cards:** Average number of red cards this referee showed per match.
+  > **Penalties:** Average number of penalties this referee gave per match.
+  > **VAR (on-field):** Average number of decisions VAR changed per match when this person was the referee.
+  > **VAR (official):** Average number of decisions VAR changed per match when this person was the video assistant referee. The number in brackets is the number of matches they served as the VAR off-field referee.
+- **Second line under the table:** "Both VAR columns cover matches since 2019-20, when VAR began, and include goals ruled out for offside."
+- The second-yellow rule goes on Methodology, not on this page.
 
 ## Referee, team and player pages
 
@@ -164,8 +171,15 @@ Nothing here is decided. Work through it one item at a time.
 - [ ] Whether to show a league average to compare against
 
 **Referees page**
+- [ ] HTML draft: `docs/drafts/referees.html` (real numbers since 2014-15). Review and iterate
+- [ ] Placeholders in the draft to decide: selected button look (navy), row look (thin lines, white on hover), sorted column (bold, arrow, red underline), switch on the right, decimals, all referees listed on one page, name column stays put on phones while the rest scrolls sideways
+- [ ] Whether the main table shows SD (left out of the draft; 12 columns are already full)
+- [ ] Total and Median views: "Fouls per yellow" and the two "vs average" columns stay the same in all three views in the draft
 - [ ] VAR columns: final column names
-- [ ] Home/away filter: where it sits; its labels; how it treats the VAR columns
+- [ ] "?" definitions: confirm the Yellow Cards and xY wording; look of the "?" and its pop-up (draft: small circle, navy pop-up)
+- [ ] Home/away filter: "All" in the draft instead of "Total", because "Total" is already in the averages switch (not confirmed)
+- [ ] Home/away filter: how it treats the VAR columns. Draft: only changes that went against that team (user leans this way). "All" counts every change, whichever team it hurt
+- [ ] Home/away filter: a footnote saying Home means calls against the home team. In the draft, "vs average" compares with the league average for the same side
 - [ ] More statistics for the Referees and Teams pages (the user wants more; this is a stats site)
   - Chosen: penalties for and against (also split home/away), win % with that referee
   - Dropped: matches with 5+ yellows (5 is arbitrary). Wanted instead: a fair measure of how card-happy a referee is
