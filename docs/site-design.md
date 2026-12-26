@@ -269,6 +269,13 @@ Still to decide:
   - Home/Away = the team's home or away matches. It also changes Matches since last penalty (Spurs: 54 overall, 66 away)
   - "46+" when a team hasn't won one in all our data (only Hull, away)
   - First 20 rows, then Show more; "?" texts
+- **Referees who no longer referee in the league** (user): kept in every table, but their name gets a gray highlight, with a note under the table: "Names highlighted in gray no longer referee in the Premier League." They are never named in a summary box
+  - Rule (draft): no match this season as referee, VAR, assistant VAR or fourth official. 20 of 48 today, including Anthony Taylor (retired July 2026)
+  - Not called "retired" on the site, because some left for other reasons or moved to lower leagues
+  - **Filter on every table that lists referees** (user): a "Current referees only" button hides them. Off when the page opens. It sits right after the search box, before "Show:". On the Referees page, where the search box is higher up, it starts the row above the table
+  - **When it's on, everything is compared with current referees only** (user): the ▲▼ %, the colors (t-test) and "With other current referees" in the opened row. The key says "% vs current referees' average" or "% vs Arsenal with other current referees". The referee's own averages, xY, "expected" goal difference and the summary box don't change
+  - Early seasons have few matches by today's referees (63 of 380 in 2014-15, 349 of 380 in 2025-26), so that comparison leans on recent seasons. Searching a name on a team's page still finds everyone
+  - [ ] What to do in the first weeks of a season, when few referees have worked yet
 - **One team's page, top to bottom** (user): name and facts, summary box with the toughest and kindest referee inside it, then the referee table
 - [ ] HTML draft: `docs/drafts/team.html` (Arsenal, real numbers since 2014-15). Review and iterate
 - [ ] Placeholders in the team draft, taken from Oliver's page, to confirm:
