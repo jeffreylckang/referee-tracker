@@ -131,7 +131,7 @@ td:not(:first-child) .v.pill{display:inline-block;margin:0;padding:1px 9px;font-
 <button class="go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </form>
 <p class="msg" id="msg" role="status"></p>
-<div class="tools"><div class="side" id="filter"><span>Show:</span><span id="side" role="group" aria-label="Home or away"></span><button class="q" data-t="Home and Away" aria-label="What do Home and Away mean?" aria-describedby="tip">?</button></div><div class="view" id="view" role="group" aria-label="Numbers"></div></div>
+<div class="tools"><div class="side" id="filter"><button type="button" id="cur" aria-pressed="false">Current players only</button><span>Show:</span><span id="side" role="group" aria-label="Home or away"></span><button class="q" data-t="Home and Away" aria-label="What do Home and Away mean?" aria-describedby="tip">?</button></div><div class="view" id="view" role="group" aria-label="Numbers"></div></div>
 <p class="ckey" id="key"><span id="vs">▲▼ % vs starters in the same position</span><span><i class="pill dn"></i>In the player's favor</span><span><i class="pill up"></i>Against the player <button class="q" data-t="the color" aria-label="What does the color mean?" aria-describedby="tip">?</button></span></p>
 <div class="scroll"><table><thead><tr class="grp" id="grp"></tr><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 <button class="more" id="more">Show more <span aria-hidden="true">↓</span></button>
@@ -161,7 +161,7 @@ const TIP={
 "Penalties won":num("penalties given for a foul on this player"),
 "the color":()=>"In the player's favor: fewer fouls and yellow cards, more fouls won, a booking bias below 0. Against the player: the opposite. Only statistically significant gaps get a color. Gray could just be luck. Red cards and penalties won are too rare for a single player to compare."
 };
-let from=L,to=L,view="Average",sort=2,dir=-1,side=0,shown_=20;
+let from=L,to=L,view="Average",sort=2,dir=-1,side=0,shown_=20,cur=false; // cur: only players in the league now, compared with each other
 const FIRST=20,MORE=50; // rows at first, and rows added by each "Show more"
 const val=(r,k)=>r[3+k];
 const STATS=[0,1,3]; // compared with starters in the same position; reds and penalties won are too rare per player
@@ -195,7 +195,7 @@ function league(rows,k){
 const add=a=>a.reduce((x,y)=>({avg:{...x.avg,...y.avg},n:x.n+y.n,d:x.d+y.d,d2:x.d2+y.d2}));
 function build(){
   const R={},G=[[],[],[],[]],X={xy:true,n:0,d:0,d2:0};
-  for(const r of D.m)if(r[0]>=from&&r[0]<=to&&(!side||r[2]==side)){(R[r[1]]??=[]).push(r);if(r[9]!==null)G[r[9]].push(r);if(r[8]!==null){const x=r[4]-r[8];X.n++;X.d+=x;X.d2+=x*x}}
+  for(const r of D.m)if(r[0]>=from&&r[0]<=to&&(!side||r[2]==side)&&(!cur||D.t[r[1]])){(R[r[1]]??=[]).push(r);if(r[9]!==null)G[r[9]].push(r);if(r[8]!==null){const x=r[4]-r[8];X.n++;X.d+=x;X.d2+=x*x}}
   const L=G.map(g=>STATS.map(k=>league(g,k)));
   return Object.entries(R).map(([i,r])=>{
     const y=sum(r.map(x=>x[4])),st=r.filter(x=>x[9]!==null),c=[0,0,0,0],s=k=>stat(r,k);for(const x of st)c[x[9]]++;
@@ -219,6 +219,7 @@ function draw(){
   const shown=rows.slice(0,shown_);
   $("more").hidden=shown.length==rows.length;$("fadedNote").hidden=!shown.some(r=>r.n<5);
   $("body").innerHTML=shown.map(r=>`<tr${r.n<5?' class="few"':""}>${r.c.map((v,i)=>i?`<td${edge(i)}><span class="v${i==6&&r.z&&r.z.sig&&r.z.p&&v!==null&&view=="Average"?" pill "+(r.z.p>0?"up":"dn"):""}">${show(v,i)}</span>${tag(r.t[i],i)}</td>`:`<td><a href="#">${v}</a><small>${r.pos}</small></td>`).join("")}</tr>`).join("");
+  $("vs").textContent=`▲▼ % vs ${cur?"current ":""}starters in the same position`;
   $("key").style.visibility=view=="Average"?"":"hidden";
   $("side").innerHTML=["All","Home","Away"].map((v,i)=>`<button data-i="${i}" aria-pressed="${i==side}">${v}</button>`).join("");
   $("view").innerHTML=["Average","Total","Median"].map(v=>`<button aria-pressed="${v==view}">${v}</button>`).join("");
@@ -239,6 +240,7 @@ addEventListener("click",e=>{if(e.target.className!="q")hide()});
 $("head").onclick=e=>{if(e.target.className=="q")return open(e.target);const b=e.target.closest(".s");if(!b)return;const i=+b.dataset.i;dir=i==sort?-dir:i?-1:1;sort=i;draw()};
 $("more").onclick=()=>{const n=shown_;shown_+=MORE;draw();$("body").rows[n].querySelector("a").focus({preventScroll:true})};
 $("view").onclick=e=>{if(e.target.tagName=="BUTTON"){view=e.target.textContent;draw()}};
+$("cur").onclick=()=>{cur=!cur;$("cur").setAttribute("aria-pressed",cur);draw()};
 $("side").onclick=e=>{if(e.target.tagName=="BUTTON"){side=+e.target.dataset.i;draw()}};
 for(const id of ["from","to"])$(id).innerHTML=D.s.map((s,i)=>`<option value="${i}">${s}</option>`).join("");
 const preset=()=>{const a=+$("from").value,b=+$("to").value;$("this").setAttribute("aria-pressed",a==L&&b==L);$("all").setAttribute("aria-pressed",a==0&&b==L)};
