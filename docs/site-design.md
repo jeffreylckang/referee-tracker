@@ -191,7 +191,7 @@ Nothing here is decided. Work through it one item at a time.
   - Chosen: yellow card rating and red card rating, compared with the league average from the same seasons
   - Suggested, not confirmed: second-yellow rate (second yellows per 100 fouls by players already on a yellow)
   - Chosen: penalties by time band for each referee, in three bands (first half, 46–80, 81+). Shows the difference from the league average in each band, not the raw counts
-  - Chosen: "Goal difference with referee" = a team's average goal difference with this referee, next to their average with all other referees. No opponent or home adjustment; the home/away filter covers home advantage. Short note that top referees often get the bigger matches (wording to approve)
+  - Changed: "Goal difference with referee" is now compared with the expected goal difference, not with other referees (see "One referee's page")
   - Chosen: expected yellows (xY) = the chance of a yellow for each foul, added up, plus the league average of other yellows. Calculated with a logistic regression. Factors are listed on Methodology
     - **Nine factors:** time (5-minute bands), location (pitch zone), already on a yellow, fouling player's history, fouled player's history, fouling player's position, fouled player's position, score, season
     - **History** = how often that player's fouls (or fouls on them) got a yellow in other seasons. Needs 50+ fouls, otherwise the league average is used
@@ -208,7 +208,7 @@ Chosen:
 - **No season filter.** Home/away appears once, right above the table (between the search box and the Average/Total/Median switch), and changes only the table. The summary box always shows all matches
 - **Overall numbers:** this referee compared with other referees. Fouls, yellows, reds, penalties and one more (draft: VAR changes). No fouls per yellow here, to keep it simple
 - **No section titles** ("Referee Stats" and "Team and Player Stats" were both dropped). Above the tabs, one sentence works as the subheading, a bit bigger than the text (20px): "How Michael Oliver calls games for each team. Click a team to see more." It changes with the tab
-- **Summary box:** small (640px in the draft) and centered. No bullet points above it; the explanation is inside the box
+- **Summary box:** small (760px in the draft) and centered. No bullet points above it; the explanation is inside the box
 - **Each number in the box says "average per match"** under its name, instead of a bullet point
 - **League average isn't written out in the box.** Green and red shading shows lower or higher than average
 - **Team and player tables show the actual value and the % difference,** shaded green and red. The difference is against the same team or player with every other referee
@@ -219,7 +219,7 @@ Chosen:
 - **Color keys instead of bullet points,** in the same style: at the bottom of the summary box and right above the table. The table key reads "In the team's favor" / "Against the team" ("player" on the Players tab), with a "?" that lists what counts as each
 - **Comparison:** the same team or player with every other referee
 - **Shading rule:** a % is colored only when the difference is statistically significant (5% level), with at least 10 matches on both sides. The rest stay gray. Same rule in the summary box
-  - **Test: a two-sample t-test (Student's).** The user chose it because people know it. For Oliver it colors 12 team numbers
+  - **Test: a two-sample t-test (Student's).** The user chose it because people know it. For Oliver it colors 8 team numbers
   - Why not the others: Welch's version of the t-test breaks when a referee's matches are all 0 (it calls 0 red cards in 5 matches significant). A permutation test is more exact for rare events, but few visitors know it. SD between referees ignores the number of matches. MAD is 0 for 156 of the 240 numbers
   - Why 10 matches: a t-test is unreliable for rare events over few matches (Huddersfield: 3 red cards in 8 matches). Rows with fewer than 5 matches are still faded; rows with 5 to 9 look normal but never get color
   - With hundreds of numbers, some pass by luck alone (up to about 1 in 20), so color is a hint, not proof of bias. Say so on Methodology
@@ -231,7 +231,7 @@ Still to decide:
 - [ ] Comparison look (draft: click a row, and "With other referees" opens under it; searching down to one name opens it too)
 - [ ] Color key wording, being tried: "Significantly different" in the summary box (the arrow already shows lower or higher; "clearly" was rejected). "?" text: "Color means statistically significant: a gap this big would happen by luck only about 1 time in 20. Gray means it could just be luck."
 - [ ] Exact spot of the table key (draft: between the search row and the table)
-- [ ] % difference look (draft: a gap under the value, then a small light gray tag with ▲ or ▼ instead of + and −; win % in points, goal difference in goals; Average view only).
+- [ ] % difference look (draft: a gap under the value, then a small light gray tag with ▲ or ▼ instead of + and −; goal difference in goals; Average view only).
 - [ ] Player columns: which direction counts as better (draft: fewer fouls and cards, more fouls and penalties won)
 - [ ] Opened team row, being tried in the draft: "With other referees", then matches since last penalty won, the three players in the current squad with the most fouls, and a bar chart of fouls per match (0–6, 7–9, 10–12, 13–15, 16–18, 19+) with this referee and with others. Navy and darker tan `#9C8A62` bars
   - **Decided: current squad only.** Current = in a matchday squad for the team this season and not at another club since. For teams no longer in the league, the draft uses the squad from their last season and says so, like "(2017-18 squad)" (not confirmed)
@@ -239,7 +239,22 @@ Still to decide:
 - [ ] Look of the overall row, the tabs, and the group headings over the columns; where the filter sits
 - [ ] "?" wording on this page, and which columns have one
 - [ ] How career length is worded (our data starts in 2014-15, some careers are longer)
-- [ ] A short note that top referees often get the bigger matches, so differences don't prove bias
+- [ ] Goal difference vs expected, being tried in the draft, because top referees get the bigger matches:
+  - **Expected goal difference** = the team's average goal difference that season − the opponent's (both without the match itself), + 0.29 at home or − 0.29 away (average home advantage since 2014-15)
+  - Under the value it says "expected +0.51" instead of an arrow. Colored green or red when the gap (actual minus expected) is significant: t-test, this referee's matches vs the same team's other matches, 10+ on both sides. Average view only
+  - Win % has no tag or color, so an unadjusted gap isn't read as bias
+  - Example, Arsenal with Oliver: +0.14 actual, +0.51 expected, a gap of −0.37 (not significant). With others: +0.88 actual, +0.86 expected
+  - Tested on 4,720 matches. A little too strong for one-sided matches (predicted 2.0 goals, actual 1.7). Say so on Methodology
+  - Not used: xWin % from the same idea (extra column and term), Elo ratings (our own calculation, slightly worse)
+  - Tried and dropped: an arrow with the gap (▼ 0.37), and an "Expected" line in the opened row (blank for every other column)
+- [ ] **Top 6 clashes** in the summary box: share of this referee's matches where both teams were in the top six of the table before that day. Draft shows it sixth: "16%", "share of matches", gray ▲▼ % vs league average
+  - Until both teams have played 5 matches, last season's final top six is used. Matches this early in 2014-15 are left out (no earlier season in our data)
+  - The table is built from results only: points, goal difference, goals scored. Points deductions aren't included
+  - Oliver: 55 of 349 matches (15.8%), league average 7.7% in the same seasons, so ▲ 106%
+  - Never colored, because getting big games isn't good or bad. Decided: no color and no line explaining it
+  - The user chose this over the fixed Big Six (Oliver 19%, league 8%)
+  - Not in the facts line: a count alone isn't helpful (user). Goes in the summary box as a % of his matches vs the league average
+  - The summary box is 760px wide in the draft, to fit six numbers
 - [ ] Two players with the same name (Danilo, Danny Ward, Aaron Ramsey): how to tell them apart
 
 **Teams page and one team's page**
