@@ -257,8 +257,18 @@ Still to decide:
   - The summary box is 760px wide in the draft, to fit six numbers
 
 **Teams page and one team's page**
-- [ ] Teams landing page: table, cards, or list; current clubs only or all since 2014-15
-- [ ] Top of a team's page, section order
+- **Teams landing page: a table like the Referees page** (user's choice), with the same search and season buttons
+- **Lists every team since 2014-15** (36 now), following the season buttons
+- **Columns, in order (13):** Team, Matches, Fouls, Fouls per yellow, Opponents' fouls per yellow, Yellow Cards, xY, Red Cards, Penalties for, Penalties against, Matches since last penalty, VAR for, VAR against. No Win % or Goal difference: here they would only repeat the league table
+- **Matches since last penalty** is always up to today, so the season buttons don't change it. Teams no longer in the league show "–"
+- **Colors by what's good for the team** ("In the team's favor" / "Against the team"), not by higher or lower like the Referees table (user's choice)
+- [ ] HTML draft: `docs/drafts/teams.html` (real numbers since 2014-15). Review and iterate
+- [ ] Placeholders in the Teams draft, taken from the approved pages, to confirm:
+  - Title "EPL Team Statistics" and the line under it; group headings Discipline, Penalties, VAR
+  - ▲▼ % vs league average (same seasons), same t-test and 10-match rule. No % on the two fouls per yellow columns, xY or Matches since last penalty
+  - Home/Away = the team's home or away matches. It also changes Matches since last penalty (Spurs: 54 overall, 66 away)
+  - "46+" when a team hasn't won one in all our data (only Hull, away)
+  - First 20 rows, then Show more; "?" texts
 - [ ] Penalty drought, counted in matches, not days (user's idea). Spurs: 66 away league matches since their last away penalty, 13 May 2023 (to 21 Dec 2026)
 
 **Players page and one player's page**
