@@ -299,7 +299,7 @@ Approved on 2026-12-25, exactly as in the draft `docs/drafts/referee.html` (user
 - **Columns, in order (10):** Player, Matches, Fouls, Fouls per yellow, Yellow Cards, xY (user), Booking bias, Red Cards, Fouls won, Penalties won. Matches = matches the player came on in
 - **Sorted by most fouls per match** when it opens (user)
 - **▲▼ % and colors compare with starters in the same position,** same seasons (user). Only the matches the player started count, each against the average for the position they started in that day. Same t-test, with 10 starts instead of 10 matches. The number above the % still covers every match, substitute appearances included
-- **No % or color on Red Cards and Penalties won** (user): too rare for one player
+- **No % or color on Red Cards and Penalties won,** here and on a referee's Players tab (user): too rare for one player. On Oliver's page, 21 of the 22 players colored on reds had just one from Oliver
 - **Booking bias** (user's name and idea: is Cristian Romero carded for a reputation?) = yellow cards ÷ xY − 1, over all matches, colored by the same t-test. "–" when the player has no yellows or fewer than 10 matches (user), the same minimum as the colors
   - For players, xY leaves out the player's own booking record. With it, a reputation would be built into the expectation and hidden. xY for referees and teams still uses it
   - Romero since 2021-22: 40 yellows against 28.4 expected, +41%, significant. 1.20 fouls per match, 53% above starting defenders. No matches in 2026-27
