@@ -50,6 +50,8 @@ button:hover{border-color:var(--navy)}
 .side button:hover{color:var(--navy)}
 .side [aria-pressed=true]{background:#E4D9C0;color:var(--navy);font-weight:600}
 .side .q{width:18px;height:18px;padding:0;margin:0;border:1px solid var(--edge);border-radius:50%;background:var(--card);color:var(--navy)}
+.tools .side{margin-right:auto}
+.side #cur{border:1px solid var(--edge);margin-right:14px}
 .view{display:flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:#fff}
 .view button{border:0;border-radius:0;height:34px;font-size:14px;padding:0 12px}
 .view button:focus-visible{outline-offset:-3px}
@@ -90,6 +92,8 @@ td .pill{display:table;margin:5px auto 0}
 td:not(:first-child) .v{font-size:16px;font-weight:500}
 .few td:not(:first-child) .v{font-weight:400}
 .few .pill{color:inherit}
+.gone{display:inline-block;background:#E3DFD4;color:#555D6B;border-radius:14px;padding:2px 10px;margin-left:-10px}
+.few .gone{color:inherit}
 .sd{font-weight:400}
 .ckey{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 20px;margin:0 0 10px;padding:4px 0;font-size:13px;color:#4F6080}
 .ckey span{display:inline-flex;align-items:center;gap:6px}
@@ -100,7 +104,7 @@ td:not(:first-child) .v{font-size:16px;font-weight:500}
 .more[hidden]{display:none}
 .notes{font-size:14px;margin-top:16px;max-width:860px}
 .notes p{margin:0 0 6px}
-@media(max-width:600px){.right{margin-left:0}h1{font-size:32px;margin-top:30px}.who{flex-basis:100%}.tools{justify-content:center}th:first-child .s,td:first-child{padding-left:12px}td:first-child{white-space:normal;min-width:112px}}
+@media(max-width:600px){.right{margin-left:0}h1{font-size:32px;margin-top:30px}.who{flex-basis:100%}.tools{justify-content:center}.side{flex-wrap:wrap;justify-content:center}.tools .side{margin-right:0;flex-basis:100%}.side #cur{margin:0 calc(50% - 90px) 4px}th:first-child .s,td:first-child{padding-left:12px}td:first-child{white-space:normal;min-width:112px}}
 .facts{text-align:center;margin:0 0 22px}
 .facts span:not(:last-child)::after{content:"·";margin:0 8px}
 .over{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:16px 6px 0;max-width:760px;margin:0 auto}
@@ -202,7 +206,6 @@ const GOOD=new Set(["Penalties for","VAR for","Win %","Goal difference","Fouls w
 const TIP={
 "the table colors":()=>(tab=="t"?"In the team's favor: fewer fouls and cards against them, more penalties, a better goal difference than expected. Against the team: the opposite.":"In the player's favor: fewer fouls and cards against them, more fouls and penalties won. Against the player: the opposite.")+" Only statistically significant gaps get a color. Gray could just be luck.",
 "the color":"Color means statistically significant: a gap this big would happen by luck only about 1 time in 20. Gray means it could just be luck.",
-"Matches":()=>tab=="t"?"How many of this team's matches this person refereed.":"How many matches this player played in with this person as referee.",
 "Home and Away":"Home shows only the home team's numbers. Away shows only the away team's numbers.",
 "Top 6 clashes":"Matches where both teams were in the top six of the table before kickoff. Until both teams have played 5 matches, last season's top six is used.",
 "VAR changes":"Decisions VAR changed in matches this person refereed, since 2019-20.",

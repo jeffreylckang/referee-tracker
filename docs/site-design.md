@@ -227,19 +227,18 @@ Chosen:
 - **Players with the same name:** their latest Premier League team follows the name, like "Danny Ward (Leicester City)". Only for names that appear twice in the table (for Oliver: Danilo, Danny Ward, Aaron Ramsey)
 - **More stats chosen:** matches since last penalty; which players the fouls go to; spread of fouls per match (small chart)
 
-Still to decide:
-- [ ] HTML draft: `docs/drafts/referee.html` (Michael Oliver, real numbers since 2014-15). Review and iterate
-- [ ] Comparison look (draft: click a row, and "With other referees" opens under it; searching down to one name opens it too)
-- [ ] Color key wording, being tried: "Significantly different" in the summary box (the arrow already shows lower or higher; "clearly" was rejected). "?" text: "Color means statistically significant: a gap this big would happen by luck only about 1 time in 20. Gray means it could just be luck."
-- [ ] Exact spot of the table key (draft: between the search row and the table)
-- [ ] % difference look (draft: a gap under the value, then a small light gray tag with ▲ or ▼ instead of + and −; goal difference in goals; Average view only).
-- [ ] Player columns: which direction counts as better (draft: fewer fouls and cards, more fouls and penalties won)
-- [ ] Opened team row, being tried in the draft: "With other referees", then matches since last penalty won, the three players in the current squad with the most fouls, and a bar chart of fouls per match (0–6, 7–9, 10–12, 13–15, 16–18, 19+) with this referee and with others. Navy and darker tan `#9C8A62` bars
-  - **Decided: current squad only.** Current = in a matchday squad for the team this season and not at another club since. For teams no longer in the league, the draft uses the squad from their last season and says so, like "(2017-18 squad)" (not confirmed)
+Approved on 2026-12-25, exactly as in the draft `docs/drafts/referee.html` (user):
+- Comparison look (click a row, and "With other referees" opens under it; searching down to one name opens it too)
+- Color key wording: "Significantly different" in the summary box (the arrow already shows lower or higher; "clearly" was rejected). "?" text: "Color means statistically significant: a gap this big would happen by luck only about 1 time in 20. Gray means it could just be luck."
+- Exact spot of the table key (between the search row and the table)
+- % difference look (a gap under the value, then a small light gray tag with ▲ or ▼ instead of + and −; goal difference in goals; Average view only).
+- Player columns: which direction counts as better (fewer fouls and cards, more fouls and penalties won)
+- Opened team row: "With other referees", then matches since last penalty won, the three players in the current squad with the most fouls, and a bar chart of fouls per match (0–6, 7–9, 10–12, 13–15, 16–18, 19+) with this referee and with others. Navy and darker tan `#9C8A62` bars
+  - **Decided: current squad only.** Current = in a matchday squad for the team this season and not at another club since. For teams no longer in the league, the page uses the squad from their last season and says so, like "(2017-18 squad)"
   - Tested and not used: when in the match fouls are called, fouls before the first yellow, share of the match's fouls
-- [ ] Look of the overall row, the tabs, and the group headings over the columns; where the filter sits
-- [ ] "?" wording on this page, and which columns have one
-- [ ] Goal difference vs expected, being tried in the draft, because top referees get the bigger matches:
+- Look of the overall row, the tabs, and the group headings over the columns; where the filter sits
+- "?" wording on this page, and which columns have one. No "?" on Matches (user)
+- Goal difference vs expected, because top referees get the bigger matches:
   - **Expected goal difference** = the team's average goal difference that season − the opponent's (both without the match itself), + 0.29 at home or − 0.29 away (average home advantage since 2014-15)
   - Under the value it says "expected +0.51" instead of an arrow. Colored green or red when the gap (actual minus expected) is significant: t-test, this referee's matches vs the same team's other matches, 10+ on both sides. Average view only
   - Win % has no tag or color, so an unadjusted gap isn't read as bias
@@ -247,14 +246,14 @@ Still to decide:
   - Tested on 4,720 matches. A little too strong for one-sided matches (predicted 2.0 goals, actual 1.7). Say so on Methodology
   - Not used: xWin % from the same idea (extra column and term), Elo ratings (our own calculation, slightly worse)
   - Tried and dropped: an arrow with the gap (▼ 0.37), and an "Expected" line in the opened row (blank for every other column)
-- [ ] **Top 6 clashes** in the summary box: share of this referee's matches where both teams were in the top six of the table before that day. Draft shows it sixth: "16%", "share of matches", gray ▲▼ % vs league average
+- **Top 6 clashes** in the summary box: share of this referee's matches where both teams were in the top six of the table before that day. Shown sixth: "16%", "share of matches", gray ▲▼ % vs league average
   - Until both teams have played 5 matches, last season's final top six is used. Matches this early in 2014-15 are left out (no earlier season in our data)
   - The table is built from results only: points, goal difference, goals scored. Points deductions aren't included
   - Oliver: 55 of 349 matches (15.8%), league average 7.7% in the same seasons, so ▲ 106%
   - Never colored, because getting big games isn't good or bad. Decided: no color and no line explaining it
   - The user chose this over the fixed Big Six (Oliver 19%, league 8%)
   - Not in the facts line: a count alone isn't helpful (user). Goes in the summary box as a % of his matches vs the league average
-  - The summary box is 760px wide in the draft, to fit six numbers
+  - The summary box is 760px wide to fit six numbers
 
 **Teams page and one team's page**
 - **Teams landing page: a table like the Referees page** (user's choice), with the same search and season buttons
