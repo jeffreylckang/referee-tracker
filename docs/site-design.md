@@ -293,7 +293,24 @@ Approved on 2026-12-25, exactly as in the draft `docs/drafts/referee.html` (user
 - Penalty drought: in the Teams table and the team page's summary box. Counted in matches, not days (user's idea). Spurs: 66 away league matches since their last away penalty, 13 May 2023 (to 21 Dec 2026)
 
 **Players page and one player's page**
-- [ ] Players landing page: search only, or a table too
+- [ ] HTML draft: `docs/drafts/players.html` (real numbers to 21 Dec 2026). Review and iterate
+- **Opens on this season's numbers only** (user): 469 players. "All seasons" shows all 2,302 since 2014-15, so no extra filter for past players
+- **No Team or Position column** (user). The positions the player has started in, for the seasons picked, show in small gray text under the name, most often first (user wants the positions; placing them under the name is a draft choice). "No starts" when they only came on as a substitute. The **current team's abbreviation** comes first (user), like "TOT · Defender". It's the club from the player's latest matchday squad this season, bench included. Players in no squad this season show no team (draft choice), because an old club would look current The team follows the name only when two players share it
+- **Columns, in order (10):** Player, Matches, Fouls, Fouls per yellow, Yellow Cards, xY (user), Booking bias, Red Cards, Fouls won, Penalties won. Matches = matches the player came on in
+- **Sorted by most fouls per match** when it opens (user)
+- **▲▼ % and colors compare with starters in the same position,** same seasons (user). Only the matches the player started count, each against the average for the position they started in that day. Same t-test, with 10 starts instead of 10 matches. The number above the % still covers every match, substitute appearances included
+- **No % or color on Red Cards and Penalties won** (user): too rare for one player
+- **Booking bias** (user's name and idea: is Cristian Romero carded for a reputation?) = yellow cards ÷ xY − 1, over all matches, colored by the same t-test. "–" when the player has no yellows or fewer than 10 matches (user), the same minimum as the colors
+  - For players, xY leaves out the player's own booking record. With it, a reputation would be built into the expectation and hidden. xY for referees and teams still uses it
+  - Romero since 2021-22: 40 yellows against 28.4 expected, +41%, significant. 1.20 fouls per match, 53% above starting defenders. No matches in 2026-27
+  - Real, not just luck: 211 of 1,719 players are flagged since 2014-15; luck alone gives about 79
+  - "?" text (user): "How many more (+) or fewer (−) yellow cards this player got than expected (xY)." No caveat there; it goes on Methodology
+  - It can't prove a reputation: how hard a foul was isn't in our data. Same for fouls: we only see the ones that were called. Say so on Methodology
+- **xY per player** = the chance of a yellow for each of their fouls, added up, plus the season's rate of other yellows (dissent, time-wasting) for the minutes they played. All players together: 17,080 xY against 17,078 real yellows
+- [ ] Placeholders in the Players draft, to confirm:
+  - Dropped (user): how many different referees book a player more than expected. Most referees only get a few of a player's matches, so it isn't consistent
+  - [ ] Booking bias: place in the table
+  - [ ] Title, groups (Discipline, Being fouled), "?" texts, 20 rows then 50 more per click, faded under 5 matches
 - [ ] Top of a player's page, section order
 - [ ] How foul types and opponents are shown
 
