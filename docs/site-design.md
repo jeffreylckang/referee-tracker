@@ -269,6 +269,21 @@ Still to decide:
   - Home/Away = the team's home or away matches. It also changes Matches since last penalty (Spurs: 54 overall, 66 away)
   - "46+" when a team hasn't won one in all our data (only Hull, away)
   - First 20 rows, then Show more; "?" texts
+- **One team's page, top to bottom** (user): name and facts, summary box with the toughest and kindest referee inside it, then the referee table
+- [ ] HTML draft: `docs/drafts/team.html` (Arsenal, real numbers since 2014-15). Review and iterate
+- [ ] Placeholders in the team draft, taken from Oliver's page, to confirm:
+  - Summary box: Fouls, Yellow Cards, Red Cards (▲▼ % vs league average), Penalty balance (total won minus given away), matches since last penalty. Colors by what's good for the team
+  - **Toughest / kindest referee** = most / fewest yellow cards per match for this team (decided: plain yellow cards, not vs xY), with at least 10 matches together (same minimum as the color rule). Arsenal: Chris Kavanagh 2.00 (30 matches; Paul Tierney has 2.00 in 21), Peter Bankes 1.20 (10)
+  - Referee table: same columns, colors and "expected" as the Teams tab on Oliver's page. Compared with the same team and every other referee. Click a row for "With other referees"
+  - **Fewest / most penalties** (user's idea), also in the summary box: penalties won per match with each referee, 10+ matches. A tie goes to the referee with more matches
+  - **These four sit in one row** in the summary box (user), two by two on a phone. Label on top in navy with a thin tan underline, then the referee's name bigger in the same dark gray as the table names (#444), then "2.04 yellow cards per match" and "24 matches". Penalties use the same per match wording
+  - **No "?"** on toughest, kindest, fewest, most, Penalty balance, or the Matches column of this page's table (user)
+  - No note about luck or bias under the table (user). The Methodology page explains it
+  - No Players tab yet
+- **One team's page is where possible referee bias is shown** (user): toughest and kindest referees for the team, penalty balance (won minus given away), which referees seem to help or hurt the team, and who rarely gives it penalties
+  - **What the data says (tested on every referee and team pair with 10+ matches, about 370):** no more significant pairs than luck gives. Referees were shuffled between matches of the same season 300 times to see what luck looks like. Significant pairs, real vs luck: yellows vs xY 6.2% vs 5.2%, penalties won 5.7% vs 4.5%, penalties given away 4.9% vs 4.2%, penalty balance 4.6% vs 5.4%, VAR balance 5.3% vs 5.2%, goal difference vs expected 3.2% vs 4.9%. All within luck's normal range, and so were the biggest single gaps
+  - So the page can show the gaps, but mustn't say a referee is biased
+  - Skipped: VAR balance as a team stat (1 of 22 teams differs)
 - [ ] Penalty drought, counted in matches, not days (user's idea). Spurs: 66 away league matches since their last away penalty, 13 May 2023 (to 21 Dec 2026)
 
 **Players page and one player's page**
