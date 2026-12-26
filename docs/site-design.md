@@ -261,8 +261,8 @@ Approved on 2026-12-25, exactly as in the draft `docs/drafts/referee.html` (user
 - **Columns, in order (13):** Team, Matches, Fouls, Fouls per yellow, Opponents' fouls per yellow, Yellow Cards, xY, Red Cards, Penalties for, Penalties against, Matches since last penalty, VAR for, VAR against. No Win % or Goal difference: here they would only repeat the league table
 - **Matches since last penalty** is always up to today, so the season buttons don't change it. Teams no longer in the league show "–"
 - **Colors by what's good for the team** ("In the team's favor" / "Against the team"), not by higher or lower like the Referees table (user's choice)
-- [ ] HTML draft: `docs/drafts/teams.html` (real numbers since 2014-15). Review and iterate
-- [ ] Placeholders in the Teams draft, taken from the approved pages, to confirm:
+- **Teams page approved on 2026-12-26,** exactly as in the draft `docs/drafts/teams.html` (user)
+- Details approved with it:
   - Title "EPL Team Statistics" and the line under it; group headings Discipline, Penalties, VAR
   - ▲▼ % vs league average (same seasons), same t-test and 10-match rule. No % on the two fouls per yellow columns, xY or Matches since last penalty
   - Home/Away = the team's home or away matches. It also changes Matches since last penalty (Spurs: 54 overall, 66 away)
@@ -276,8 +276,8 @@ Approved on 2026-12-25, exactly as in the draft `docs/drafts/referee.html` (user
   - Early seasons have few matches by today's referees (63 of 380 in 2014-15, 349 of 380 in 2025-26), so that comparison leans on recent seasons. Searching a name on a team's page still finds everyone
   - [ ] What to do in the first weeks of a season, when few referees have worked yet
 - **One team's page, top to bottom** (user): name and facts, summary box with the toughest and kindest referee inside it, then the referee table
-- [ ] HTML draft: `docs/drafts/team.html` (Arsenal, real numbers since 2014-15). Review and iterate
-- [ ] Placeholders in the team draft, taken from Oliver's page, to confirm:
+- **One team's page approved on 2026-12-26,** exactly as in the draft `docs/drafts/team.html` (Arsenal) (user)
+- Details approved with it:
   - Summary box: Fouls, Yellow Cards, Red Cards (▲▼ % vs league average), Penalty balance (total won minus given away), matches since last penalty. Colors by what's good for the team
   - **Toughest / kindest referee** = most / fewest yellow cards per match for this team (decided: plain yellow cards, not vs xY), with at least 10 matches together (same minimum as the color rule). Arsenal: Chris Kavanagh 2.00 (30 matches; Paul Tierney has 2.00 in 21), Peter Bankes 1.20 (10)
   - Referee table: same columns, colors and "expected" as the Teams tab on Oliver's page. Compared with the same team and every other referee. Click a row for "With other referees"
@@ -290,7 +290,7 @@ Approved on 2026-12-25, exactly as in the draft `docs/drafts/referee.html` (user
   - **What the data says (tested on every referee and team pair with 10+ matches, about 370):** no more significant pairs than luck gives. Referees were shuffled between matches of the same season 300 times to see what luck looks like. Significant pairs, real vs luck: yellows vs xY 6.2% vs 5.2%, penalties won 5.7% vs 4.5%, penalties given away 4.9% vs 4.2%, penalty balance 4.6% vs 5.4%, VAR balance 5.3% vs 5.2%, goal difference vs expected 3.2% vs 4.9%. All within luck's normal range, and so were the biggest single gaps
   - So the page can show the gaps, but mustn't say a referee is biased
   - Skipped: VAR balance as a team stat (1 of 22 teams differs)
-- [ ] Penalty drought, counted in matches, not days (user's idea). Spurs: 66 away league matches since their last away penalty, 13 May 2023 (to 21 Dec 2026)
+- Penalty drought: in the Teams table and the team page's summary box. Counted in matches, not days (user's idea). Spurs: 66 away league matches since their last away penalty, 13 May 2023 (to 21 Dec 2026)
 
 **Players page and one player's page**
 - [ ] Players landing page: search only, or a table too
