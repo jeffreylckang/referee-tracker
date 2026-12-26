@@ -204,7 +204,7 @@ Nothing here is decided. Work through it one item at a time.
 
 Chosen:
 - **Order, top to bottom:** name, facts, overall numbers, tabs, search and table
-- **Facts:** matches as referee, matches as VAR official, career length. No photos and no age
+- **Facts:** matches as referee, matches as VAR official, then "data since 2014-15" for every referee (our data doesn't show whole careers). No photos and no age
 - **No season filter.** Home/away appears once, right above the table (between the search box and the Average/Total/Median switch), and changes only the table. The summary box always shows all matches
 - **Overall numbers:** this referee compared with other referees. Fouls, yellows, reds, penalties and one more (draft: VAR changes). No fouls per yellow here, to keep it simple
 - **No section titles** ("Referee Stats" and "Team and Player Stats" were both dropped). Above the tabs, one sentence works as the subheading, a bit bigger than the text (20px): "How Michael Oliver calls games for each team. Click a team to see more." It changes with the tab
@@ -224,6 +224,7 @@ Chosen:
   - Why 10 matches: a t-test is unreliable for rare events over few matches (Huddersfield: 3 red cards in 8 matches). Rows with fewer than 5 matches are still faded; rows with 5 to 9 look normal but never get color
   - With hundreds of numbers, some pass by luck alone (up to about 1 in 20), so color is a hint, not proof of bias. Say so on Methodology
 - **Players tab shows Yellow Cards, not "Matches booked"** (tried and dropped: two percentages were confusing). No % under any value of 0, because "−100%" was misleading
+- **Players with the same name:** their latest Premier League team follows the name, like "Danny Ward (Leicester City)". Only for names that appear twice in the table (for Oliver: Danilo, Danny Ward, Aaron Ramsey)
 - **More stats chosen:** matches since last penalty; which players the fouls go to; spread of fouls per match (small chart)
 
 Still to decide:
@@ -238,7 +239,6 @@ Still to decide:
   - Tested and not used: when in the match fouls are called, fouls before the first yellow, share of the match's fouls
 - [ ] Look of the overall row, the tabs, and the group headings over the columns; where the filter sits
 - [ ] "?" wording on this page, and which columns have one
-- [ ] How career length is worded (our data starts in 2014-15, some careers are longer)
 - [ ] Goal difference vs expected, being tried in the draft, because top referees get the bigger matches:
   - **Expected goal difference** = the team's average goal difference that season − the opponent's (both without the match itself), + 0.29 at home or − 0.29 away (average home advantage since 2014-15)
   - Under the value it says "expected +0.51" instead of an arrow. Colored green or red when the gap (actual minus expected) is significant: t-test, this referee's matches vs the same team's other matches, 10+ on both sides. Average view only
@@ -255,7 +255,6 @@ Still to decide:
   - The user chose this over the fixed Big Six (Oliver 19%, league 8%)
   - Not in the facts line: a count alone isn't helpful (user). Goes in the summary box as a % of his matches vs the league average
   - The summary box is 760px wide in the draft, to fit six numbers
-- [ ] Two players with the same name (Danilo, Danny Ward, Aaron Ramsey): how to tell them apart
 
 **Teams page and one team's page**
 - [ ] Teams landing page: table, cards, or list; current clubs only or all since 2014-15
